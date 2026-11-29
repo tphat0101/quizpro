@@ -702,6 +702,7 @@
         this.loadLocalStorage();
         this.initSupabase();
         this.checkUrlForSharedQuiz();
+        this.syncQuizzesFromCloud();
         this.bindKeyboard();
 
         if (window.pdfjsLib) {
@@ -1095,6 +1096,10 @@
             this.showToast(`Cảnh báo Cloud: ${error.message}`, 'warning');
             return false;
           }
+          try {
+            const ids = JSON.parse(localStorage.getItem('azota_cloud_ids') || '[]');
+            if (!ids.includes(quiz.id)) { ids.push(quiz.id); localStorage.setItem('azota_cloud_ids', JSON.stringify(ids)); }
+          } catch (e) {}
           return true;
         } catch(e) {
           console.error("Lỗi kết nối Cloud:", e);
@@ -1102,10 +1107,58 @@
         }
       },
 
+      // Tải toàn bộ đề từ Supabase để MỌI thiết bị mở link đều thấy đề trong Ngân hàng đề thi
+      async syncQuizzesFromCloud() {
+        if (!this.supabaseClient) return;
+        try {
+          const { data, error } = await this.supabaseClient.from('quizzes').select('id, data');
+          if (error || !data) { console.error('Lỗi tải danh sách đề từ Cloud:', error); return; }
+
+          const cloudMap = new Map();
+          data.forEach(r => { if (r && r.data && r.data.id) cloudMap.set(r.data.id, r.data); });
+
+          let knownIds = [];
+          try { knownIds = JSON.parse(localStorage.getItem('azota_cloud_ids') || '[]'); } catch (e) {}
+
+          const merged = new Map(cloudMap);
+          const toUpload = [];
+          this.quizzes.forEach(q => {
+            if (cloudMap.has(q.id)) return;
+            // Đề từng có trên Cloud nhưng nay không còn => đã bị xóa ở thiết bị khác, bỏ đi
+            if (knownIds.includes(q.id)) return;
+            // Đề chỉ có ở máy này => đẩy lên Cloud để mọi người cùng thấy
+            merged.set(q.id, q);
+            toUpload.push(q);
+          });
+
+          for (const q of toUpload) await this.syncQuizToCloud(q);
+
+          this.quizzes = Array.from(merged.values())
+            .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          this.saveLocalStorage();
+          localStorage.setItem('azota_cloud_ids', JSON.stringify(this.quizzes.map(q => q.id)));
+
+          const dash = document.getElementById('view-dashboard');
+          if (dash && !dash.classList.contains('hidden')) this.renderQuizList();
+        } catch (e) {
+          console.error('Lỗi đồng bộ danh sách đề:', e);
+        }
+      },
+
+      async deleteQuizFromCloud(id) {
+        if (!this.supabaseClient) return;
+        try {
+          const { error } = await this.supabaseClient.from('quizzes').delete().eq('id', id);
+          if (error) this.showToast('Không xóa được đề trên Cloud: ' + error.message, 'warning');
+        } catch (e) { console.error(e); }
+      },
+
       confirmDeleteQuiz(index) {
         const modal = document.getElementById('modal-delete');
         modal.classList.remove('hidden');
         document.getElementById('btn-confirm-delete').onclick = () => {
+          const removed = this.quizzes[index];
+          if (removed) this.deleteQuizFromCloud(removed.id);
           this.quizzes.splice(index, 1);
           this.saveLocalStorage();
           this.closeModal('modal-delete');
