@@ -1208,7 +1208,7 @@
 
       <!-- PvP 1 VS 1 -->
       <div id="share-pvp-panel" class="hidden space-y-3">
-        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b>. Kết thúc sẽ có điểm, thời gian và người thắng.</p>
+        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b> theo kiểu <b>luyện tập</b>: kiểm tra từng câu, làm đúng mới sang câu tiếp, câu đã chọn sai không được điểm. Điểm cao hơn thắng, bằng điểm thì ai xong trước thắng.</p>
         <div id="pvp-host-nosb" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>PvP cần kết nối Supabase Cloud</strong> để đồng bộ trực tuyến.
           <button type="button" onclick="app.openModal('modal-cloud')" class="underline font-semibold ml-1">Cấu hình ngay</button>
@@ -2945,7 +2945,7 @@
         const ses = this.testSession;
         if (ses.timerInterval) clearInterval(ses.timerInterval);
         const display = document.getElementById('timer-display');
-        const isExam = ses.mode === 'exam' && ses.durationSeconds > 0;
+        const isExam = (ses.mode === 'exam' || ses.pvp) && ses.durationSeconds > 0;
         const tick = () => {
           const elapsed = (Date.now() - ses.startTime) / 1000;
           if (!isExam) { display.innerText = this.fmtClock(elapsed); return; }
@@ -3294,8 +3294,10 @@
           } else {
             const allLocked = this.testSession.questions.every((_, i) => this.testSession.isLocked[i]);
             if (allLocked) {
+              const doneSes = this.testSession;
               setTimeout(() => {
-                alert('Chúc mừng bạn đã hoàn thành xuất sắc tất cả câu hỏi!');
+                if (doneSes.pvp && this.testSession !== doneSes) return;
+                if (!doneSes.pvp) alert('Chúc mừng bạn đã hoàn thành xuất sắc tất cả câu hỏi!');
                 this.finishExam(true);
               }, 1000);
             }
@@ -3902,7 +3904,7 @@
           p.oppLeft = true; p.oppForfeit = true;
           this.pvpUpdateHud();
           if (p.mine) this.pvpRenderResult();
-          else this.showToast('Đối thủ đã thoát! Hãy nộp bài để nhận chiến thắng.', 'warning');
+          else this.showToast('Đối thủ đã thoát! Hãy làm xong bài để nhận chiến thắng.', 'warning');
         } else {
           // joining / lobby / countdown
           const who = p.role === 'guest' ? 'Chủ phòng' : 'Đối thủ';
@@ -4009,7 +4011,7 @@
             if (p.mine && (!m.gotMine || newly)) this.pvpSendFinish(); // báo đã nhận kết quả của đối thủ
             this.pvpUpdateHud();
             if (p.mine) this.pvpRenderResult();
-            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã nộp bài!', 'info');
+            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã làm xong!', 'info');
             break;
           }
           case 'bye':
@@ -4156,10 +4158,10 @@
         });
         p.status = 'playing';
         p.prevMode = this.selectedMode;
-        this.selectedMode = 'exam';
+        this.selectedMode = 'practice';
         p.startLocal = g.startAt - p.offset;
         this.testSession = {
-          studentName: p.name, studentClass: 'PvP', mode: 'exam', partial: false, pvp: true,
+          studentName: p.name, studentClass: 'PvP', mode: 'practice', partial: false, pvp: true,
           quizId: quiz.id, quizTitle: quiz.title, questions,
           currentIndex: 0, userAnswers: {}, wrongAttempts: {}, isLocked: {},
           startTime: p.startLocal, durationSeconds: g.durationSec, timerInterval: null
@@ -4167,8 +4169,8 @@
         this.pvpHideOverlay();
         document.getElementById('result-review-container').innerHTML = '';
         document.getElementById('test-user-info').innerText = p.name;
-        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP 1 VS 1 • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
-        document.querySelectorAll('.practice-only').forEach(el => el.style.display = 'none');
+        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP luyện tập • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
+        document.querySelectorAll('.practice-only').forEach(el => el.style.display = '');
         this.testSession.zoom = 0;
         this.applyZoom();
         this.startExamTimer();
@@ -4182,7 +4184,7 @@
         this.pvpUpdateHud();
         p.progTimer = setInterval(() => {
           if (this.pvp !== p || p.mine || !this.testSession || !this.testSession.pvp) return;
-          const a = Object.keys(this.testSession.userAnswers).length;
+          const a = Object.keys(this.testSession.isLocked).length;
           if (a !== p.lastSent || ++p.progTick % 5 === 0) { p.lastSent = a; this.pvpSend({ type: 'progress', answered: a }); }
         }, 2000);
       },
@@ -4196,7 +4198,7 @@
         const name = p.oppo ? p.oppo.name : 'Đối thủ';
         const total = p.game ? p.game.order.length : 0;
         let t;
-        if (p.oppFinished) t = name + ': đã nộp bài';
+        if (p.oppFinished) t = name + ': đã làm xong';
         else if (p.oppForfeit) t = name + ': đã thoát';
         else t = name + ': ' + (p.oppAnswered || 0) + '/' + total;
         txt.innerText = t;
@@ -4207,7 +4209,7 @@
       async pvpFinish(askConfirm) {
         const p = this.pvp, ses = this.testSession;
         if (!p || !ses || !ses.pvp || ses.pvpDone) return;
-        if (askConfirm) {
+        if (askConfirm && !ses.questions.every((_, i) => ses.isLocked[i])) {
           const answered = Object.keys(ses.userAnswers).length;
           if (!confirm(`Bạn đã làm ${answered}/${ses.questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
         }
@@ -4215,9 +4217,10 @@
         if (ses.timerInterval) clearInterval(ses.timerInterval);
         if (p.progTimer) clearInterval(p.progTimer);
 
-        // Cách chấm điểm giống chế độ thi: câu Đúng/Sai tính theo tỉ lệ ý đúng
+        // Cách chấm điểm giống chế độ luyện tập: câu đã chọn sai thì tính là sai
         let correct = 0;
         ses.questions.forEach((q, idx) => {
+          if ((ses.wrongAttempts[idx] || 0) > 0) return; // luật luyện tập
           const ua = ses.userAnswers[idx];
           if (q.type === 'mcq') {
             if (ua !== undefined && q.options[ua] && q.options[ua].isCorrect) correct += 1;
@@ -4234,6 +4237,7 @@
           correct: Number(correct.toFixed(2)),
           total,
           score: Number(((correct / total) * 10).toFixed(2)),
+          wrong: Object.values(ses.wrongAttempts).reduce((s, c) => s + c, 0),
           durationSec
         };
 
@@ -4287,6 +4291,7 @@
             <div class="font-bold truncate">${this.pvpEsc(r.name)}</div>
             <div class="text-3xl font-black leading-tight mt-1">${Number(r.score).toFixed(2)}<span class="text-sm text-slate-400 font-bold">/10</span></div>
             <div class="text-xs text-slate-600 mt-1">${r.correct}/${r.total} câu đúng</div>
+            <div class="text-xs text-slate-600">${Number(r.wrong) || 0} lượt chọn sai</div>
             <div class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1"></i>${this.pvpFmt(r.durationSec)}</div>
             ${win ? '<div class="mt-2 text-[11px] font-black text-emerald-700"><i class="fa-solid fa-crown mr-1"></i>NGƯỜI THẮNG</div>' : ''}
           </div>`;
@@ -4305,7 +4310,7 @@
 
         let banner;
         if (!done) {
-          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã nộp bài!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> nộp bài để công bố kết quả...</div></div>`;
+          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã làm xong!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> làm xong để công bố kết quả...</div></div>`;
         } else if (verdict.res === 'win') {
           banner = `<div class="text-center"><div class="text-3xl font-black text-emerald-600">🏆 BẠN THẮNG!</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
         } else if (verdict.res === 'lose') {
