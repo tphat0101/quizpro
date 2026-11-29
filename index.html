@@ -531,6 +531,11 @@
         <h3 class="text-lg font-bold text-slate-900">Xác nhận xóa đề thi?</h3>
         <p class="text-xs text-slate-500 mt-1">Toàn bộ câu hỏi và kết quả đã làm của học sinh đối với đề này sẽ bị xóa và không thể khôi phục.</p>
       </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Nhập mã PIN giáo viên để xóa</label>
+        <input type="password" id="delete-pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Mã PIN" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none text-sm tracking-widest" onkeydown="if(event.key==='Enter')document.getElementById('btn-confirm-delete').click()">
+        <p id="delete-pin-error" class="hidden text-xs text-rose-600 mt-1"><i class="fa-solid fa-circle-xmark mr-1"></i>Mã PIN không đúng.</p>
+      </div>
       <div class="flex gap-2 justify-end pt-2">
         <button onclick="app.closeModal('modal-delete')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>
         <button id="btn-confirm-delete" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg">Xóa vĩnh viễn</button>
@@ -692,6 +697,7 @@
       DEFAULT_URL: "https://jzlevapweqnoxxctjfri.supabase.co",
       DEFAULT_KEY: "", // << DÁN ANON KEY BẮT ĐẦU BẰNG "eyJ..." VÀO ĐÂY (NẾU MUỐN CỐ ĐỊNH)
 
+      TEACHER_PIN: "9999", // Mã PIN giáo viên để xóa đề
       quizzes: [],
       currentQuiz: null,
       editingQuizIndex: null,
@@ -1156,7 +1162,18 @@
       confirmDeleteQuiz(index) {
         const modal = document.getElementById('modal-delete');
         modal.classList.remove('hidden');
+        const pinInput = document.getElementById('delete-pin');
+        const pinErr = document.getElementById('delete-pin-error');
+        pinInput.value = '';
+        pinErr.classList.add('hidden');
+        setTimeout(() => pinInput.focus(), 50);
         document.getElementById('btn-confirm-delete').onclick = () => {
+          if (pinInput.value.trim() !== this.TEACHER_PIN) {
+            pinErr.classList.remove('hidden');
+            pinInput.value = '';
+            pinInput.focus();
+            return;
+          }
           const removed = this.quizzes[index];
           if (removed) this.deleteQuizFromCloud(removed.id);
           this.quizzes.splice(index, 1);
