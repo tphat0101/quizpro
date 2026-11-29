@@ -2,8 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>AzoFatLite - Hệ Thống Trắc Nghiệm Trực Tuyến</title>
 
   <!-- Tailwind CSS CDN -->
@@ -35,625 +34,113 @@
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    /* ==========================================================================
-       AZOFATLITE · GIAO DIỆN 2026
-       Chỉ là lớp trình bày. Lưu ý khi chỉnh sửa: KHÔNG đặt thuộc tính "display"
-       cho các phần tử được JavaScript ẩn/hiện bằng class "hidden".
-       ========================================================================== */
-
-    /* ---------- 1. DESIGN TOKENS ---------- */
-    :root {
-      color-scheme: light;
-      --font: "Be Vietnam Pro", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-
-      --ink: #131a33;
-      --ink-2: #3d4663;
-      --muted: #646d8a;
-      --bg: #f4f5fc;
-      --surface: #ffffff;
-      --surface-2: #f6f7fd;
-      --line: #e4e7f4;
-      --line-2: #d3d8ec;
-
-      --primary: #4f46e5;
-      --primary-2: #7c3aed;
-      --primary-ink: #3730a3;
-      --primary-soft: #eef0ff;
-      --grad: linear-gradient(135deg, #4f46e5 0%, #6d3ff0 55%, #8b3cf0 100%);
-
-      --ok: #059669;
-      --ok-soft: #e8faf3;
-      --warn: #f59e0b;
-      --warn-soft: #fff7e6;
-      --bad: #e11d48;
-      --bad-soft: #fff0f3;
-
-      --r-sm: 10px;
-      --r: 14px;
-      --r-lg: 20px;
-      --r-xl: 28px;
-
-      --sh-1: 0 1px 2px rgba(30, 34, 90, .05), 0 2px 8px rgba(30, 34, 90, .04);
-      --sh-2: 0 2px 4px rgba(30, 34, 90, .04), 0 12px 28px -8px rgba(30, 34, 90, .12);
-      --sh-3: 0 8px 16px -6px rgba(30, 34, 90, .12), 0 28px 60px -16px rgba(30, 34, 90, .28);
-      --sh-brand: 0 8px 20px -8px rgba(79, 70, 229, .65);
-      --ring: 0 0 0 4px rgba(99, 102, 241, .18);
-      --ease: cubic-bezier(.2, .8, .2, 1);
+    /* ===== GIAO DIỆN LÀM BÀI (kiểu Azota) ===== */
+    #view-active-test {
+      --at-bg:#f1f4f9; --at-primary:#1f4fd8; --at-primary-soft:#a9b9e8; --at-text:#1b2437;
+      --at-line:#d5dbe6; --at-ok:#2ea44f; --at-warn:#f5b400; --at-bad:#e5484d;
+      font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--at-text);
+      background: var(--at-bg);
     }
-
-    /* ---------- 2. NỀN TẢNG ---------- */
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font);
-      -webkit-tap-highlight-color: transparent;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
+    .at-iconbtn { width:44px; height:44px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+      background:#eef1f7; color:#334155; font-size:18px; transition:background .15s, opacity .15s; }
+    .at-iconbtn:hover { background:#e1e6f0; }
+    .at-iconbtn:disabled { opacity:.45; cursor:not-allowed; }
+    .at-iconbtn.at-white { background:#fff; border:1px solid #e3e8f0; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+    .at-action { min-width:150px; height:50px; padding:0 28px; border-radius:10px; background:var(--at-primary); color:#fff;
+      font-weight:700; font-size:18px; transition:background .15s, transform .1s; white-space:nowrap; }
+    .at-action:hover { filter:brightness(.94); }
+    .at-action:active { transform:scale(.97); }
+    .at-action.is-disabled { background:var(--at-primary-soft); }
+    .at-card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
+    .at-opt { display:flex; align-items:center; gap:14px; cursor:pointer; margin-bottom:16px; }
+    .at-opt input { position:absolute; opacity:0; pointer-events:none; }
+    .at-opt .at-letter { flex:none; width:70px; height:70px; border-radius:50%; border:1.5px solid #4a5468; background:#fff;
+      display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:500; transition:all .15s; }
+    .at-opt .at-box { flex:0 1 auto; min-height:68px; display:flex; align-items:center; padding:12px 16px; background:#fff;
+      border:1px solid #b9c1d0; border-radius:10px; font-size:20px; line-height:1.45; transition:all .15s; }
+    .at-opt:hover .at-box { border-color:var(--at-primary); }
+    .at-opt:has(input:checked) .at-letter { background:var(--at-primary); border-color:var(--at-primary); color:#fff; }
+    .at-opt:has(input:checked) .at-box { border-color:var(--at-primary); background:#eef3ff; box-shadow:0 0 0 1px var(--at-primary) inset; }
+    .at-opt.is-good .at-letter { background:var(--at-ok)!important; border-color:var(--at-ok)!important; color:#fff!important; }
+    .at-opt.is-good .at-box { border-color:var(--at-ok)!important; background:#ecf8ef!important; box-shadow:0 0 0 1px var(--at-ok) inset!important; }
+    .at-opt.is-bad .at-letter { background:var(--at-bad)!important; border-color:var(--at-bad)!important; color:#fff!important; }
+    .at-opt.is-bad .at-box { border-color:var(--at-bad)!important; background:#fdeeee!important; box-shadow:0 0 0 1px var(--at-bad) inset!important; }
+    .at-opt.is-locked { cursor:default; }
+    .at-divider { display:flex; align-items:center; gap:24px; color:#475569; font-weight:500; font-size:18px; margin:18px 0 26px; }
+    .at-divider::before, .at-divider::after { content:""; flex:1; height:1px; background:var(--at-line); }
+    .at-qcontent { font-size:20px; line-height:1.55; }
+    .at-qcontent p { margin:0 0 .5em; }
+    .at-qcontent table { border-collapse:collapse; } .at-qcontent td, .at-qcontent th { border:1px solid #cbd5e1; padding:4px 8px; }
+    .at-tf { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; margin-bottom:12px;
+      background:#fff; border:1px solid #b9c1d0; border-radius:10px; font-size:19px; }
+    .at-tf .at-tfbtns { display:flex; gap:10px; }
+    .at-tf label { cursor:pointer; }
+    .at-tf label input { position:absolute; opacity:0; pointer-events:none; }
+    .at-tf label span { display:inline-block; min-width:84px; text-align:center; padding:8px 16px; border-radius:999px; border:1.5px solid #4a5468; font-weight:500; font-size:16px; transition:all .15s; }
+    .at-tf label input[value="true"]:checked + span { background:var(--at-ok); border-color:var(--at-ok); color:#fff; }
+    .at-tf label input[value="false"]:checked + span { background:var(--at-bad); border-color:var(--at-bad); color:#fff; }
+    /* dãy chấm tiến độ */
+    .at-dots { display:flex; align-items:center; gap:14px; }
+    .at-dot { width:12px; height:12px; border-radius:50%; border:2px solid #7b8497; background:#fff; flex:none; cursor:pointer; padding:0; transition:transform .15s; }
+    .at-dot:hover { transform:scale(1.3); }
+    .at-dot.is-answered { background:var(--at-primary); border-color:var(--at-primary); }
+    .at-dot.is-current { width:28px; height:28px; border:2px solid #4a5468; background:#fff; }
+    .at-dot.is-current.is-answered { background:#fff; border-color:var(--at-primary); box-shadow:inset 0 0 0 5px var(--at-primary); }
+    .at-mark { width:22px; height:22px; font-size:18px; line-height:22px; text-align:center; cursor:pointer; flex:none; background:none; border:0; padding:0; transition:transform .15s; }
+    .at-mark:hover { transform:scale(1.25); }
+    .at-mark.ok { color:#6ccb1f; } .at-mark.warn { color:#f5b400; } .at-mark.bad { color:var(--at-bad); }
+    .at-mark.is-current { width:28px; height:28px; line-height:24px; border:2px solid #4a5468; border-radius:50%; font-size:15px; }
+    #at-grid-panel .at-gbtn { height:42px; border-radius:8px; background:#eef1f7; font-weight:700; font-size:14px; color:#475569; }
+    #at-grid-panel .at-gbtn.is-answered { background:var(--at-primary); color:#fff; }
+    #at-grid-panel .at-gbtn.ok { background:var(--at-ok); color:#fff; }
+    #at-grid-panel .at-gbtn.warn { background:var(--at-warn); color:#1b2437; }
+    #at-grid-panel .at-gbtn.bad { background:var(--at-bad); color:#fff; }
+    #at-grid-panel .at-gbtn.is-current { outline:3px solid #1b2437; outline-offset:1px; }
+    @media (max-width:639px) { #test-palette { display:none; } }
+    @media (max-width:760px) {
+      .at-opt .at-letter { width:48px; height:48px; font-size:16px; }
+      .at-opt .at-box { min-height:48px; font-size:16px; padding:8px 12px; }
+      .at-opt { gap:10px; margin-bottom:12px; }
+      .at-qcontent { font-size:17px; } .at-divider { font-size:15px; }
+      .at-action { min-width:96px; height:44px; padding:0 16px; font-size:16px; }
+      .at-iconbtn { width:38px; height:38px; font-size:16px; }
+      .at-dots { gap:10px; } .at-dot.is-current { width:22px; height:22px; }
     }
-    body.bg-slate-100 { background-color: var(--bg); color: var(--ink); }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(46rem 34rem at 6% -6%, rgba(129, 140, 248, .26), transparent 62%),
-        radial-gradient(40rem 30rem at 102% 6%, rgba(192, 132, 252, .20), transparent 62%),
-        radial-gradient(44rem 32rem at 70% 108%, rgba(56, 189, 248, .16), transparent 62%);
-    }
-    ::selection { background: rgba(99, 102, 241, .22); }
-    button, input, select, textarea { font-family: inherit; }
-    button { touch-action: manipulation; }
-    body button, body a, body input, body select, body textarea, body label, body [contenteditable] {
-      transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease),
-        box-shadow .25s var(--ease), transform .2s var(--ease), scale .15s var(--ease), filter .2s var(--ease), opacity .2s var(--ease);
-    }
-    body button:not(:disabled):active { scale: .97; }
-    :where(button, [tabindex], a):focus-visible { outline: 3px solid rgba(99, 102, 241, .55); outline-offset: 2px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     .latex-rendered { word-break: break-word; }
     main img { max-width: 100%; height: auto; }
 
-    .custom-scroll { scrollbar-width: thin; scrollbar-color: #c4c9e4 transparent; }
-    .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #c4c9e4; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
-
-    /* Ô nhập liệu */
-    body :is(input[type="text"], input[type="number"], select, textarea) {
-      border: 1.5px solid var(--line-2); border-radius: var(--r); background-color: var(--surface); color: var(--ink); outline: none;
-    }
-    body :is(input[type="text"], input[type="number"], select) { min-height: 46px; padding-left: 14px; padding-right: 14px; }
-    body select {
-      -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer; text-overflow: ellipsis;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23646d8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 14px center;
-    }
-    body select[id] { padding-right: 40px; }
-    body :is(input[type="text"], input[type="number"], select, textarea):hover { border-color: #b6bde2; }
-    body :is(input[type="text"], input[type="number"], select, textarea):focus { border-color: var(--primary); box-shadow: var(--ring); }
-    body :is(input, textarea)::placeholder { color: #9aa1bd; }
-    body input:is([type="checkbox"], [type="radio"]) { accent-color: var(--primary); }
-
-    /* Nút chính dùng chung (kể cả nút do JavaScript tạo ra) */
-    body button.bg-brand-600 { background-image: var(--grad); box-shadow: var(--sh-brand); border-radius: var(--r); font-weight: 600; }
-    body button.bg-brand-600:hover { filter: brightness(1.08) saturate(1.05); box-shadow: 0 12px 26px -8px rgba(79, 70, 229, .75); }
-
-    /* ---------- 3. NAVBAR ---------- */
-    body #app-header {
-      background: rgba(255, 255, 255, .74); border-bottom: 1px solid rgba(214, 218, 240, .7);
-      -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
-      box-shadow: 0 6px 24px -18px rgba(30, 34, 90, .35);
-    }
-    #app-header > div { gap: 12px; }
-    .ui-brand { min-width: 0; }
-    body #app-header .ui-logo { width: 42px; height: 42px; flex: none; border-radius: 14px; background-image: var(--grad); box-shadow: var(--sh-brand); }
-    .ui-brand:hover .ui-logo { transform: rotate(-6deg) scale(1.05); }
-    .ui-logo { transition: transform .25s var(--ease); }
-    #app-header h1 { font-size: 19px; font-weight: 800; letter-spacing: -.025em; color: var(--ink); }
-    #app-header h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    #app-header p { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
-    body #app-header button { min-height: 40px; border-radius: 12px; white-space: nowrap; }
-    body #btn-cloud-config { background-color: rgba(255,255,255,.8); border-color: var(--line-2); color: var(--ink-2); padding-left: 14px; padding-right: 14px; }
-    body #btn-cloud-config:hover { border-color: #aab2e6; background-color: #fff; box-shadow: var(--sh-1); }
-    body #btn-cloud-config.bg-emerald-50 { background-color: var(--ok-soft); border-color: #a6e9cd; color: #047857; }
-    body #btn-switch-mode { background: var(--primary-soft); color: var(--primary-ink); padding-left: 14px; padding-right: 14px; font-weight: 600; }
-    body #btn-switch-mode:hover { background: #e0e3ff; }
-
-    /* ---------- 4. CHUYỂN MÀN HÌNH ---------- */
-    @keyframes ui-rise { from { opacity: 0; transform: translateY(14px); } }
-    @keyframes ui-fade { from { opacity: 0; } }
-    @keyframes ui-pop { from { opacity: 0; transform: translateY(18px) scale(.96); } }
-    @keyframes ui-sheet { from { opacity: .4; transform: translateY(100%); } }
-    @keyframes ui-toast { from { opacity: 0; margin-top: -14px; } }
-    main > section:not(#view-active-test) { animation: ui-rise .45s var(--ease) backwards; }
-
-    /* ---------- 5. TRANG CHỦ ---------- */
-    body #view-dashboard .ui-hero {
-      position: relative; overflow: hidden; isolation: isolate; border: 0; border-radius: var(--r-xl); padding: 36px 40px; color: #fff;
-      background: linear-gradient(125deg, #312e81 0%, #4f46e5 46%, #7c3aed 100%);
-      box-shadow: 0 24px 48px -22px rgba(79, 70, 229, .7);
-    }
-    .ui-hero::before, .ui-hero::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; }
-    .ui-hero::before { width: 360px; height: 360px; right: -90px; top: -180px; background: radial-gradient(circle, rgba(103, 232, 249, .5), transparent 68%); }
-    .ui-hero::after { width: 300px; height: 300px; right: 24%; bottom: -220px; background: radial-gradient(circle, rgba(244, 114, 182, .48), transparent 68%); }
-    #view-dashboard .ui-hero h2 { color: #fff; font-size: clamp(26px, 3.6vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
-    #view-dashboard .ui-hero p { color: rgba(255,255,255,.84); font-size: 15px; line-height: 1.65; max-width: 520px; margin-top: 8px; }
-    .ui-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .ui-chips span {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 500;
-      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.22);
-    }
-    body #view-dashboard .ui-hero button {
-      background: #fff; color: var(--primary-ink); min-height: 50px; padding-left: 24px; padding-right: 24px; border-radius: 16px;
-      font-weight: 700; box-shadow: 0 12px 28px -10px rgba(15, 10, 70, .6); white-space: nowrap;
-    }
-    body #view-dashboard .ui-hero button:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -12px rgba(15, 10, 70, .7); }
-
-    /* Thẻ đề thi (do renderQuizList tạo) */
-    body #quiz-list > div:not(.col-span-full) {
-      position: relative; overflow: hidden; min-width: 0; padding: 22px; border-radius: var(--r-lg);
-      background: rgba(255,255,255,.86); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px var(--line), var(--sh-1);
-      transition: transform .3s var(--ease), box-shadow .3s var(--ease);
-      animation: ui-rise .5s var(--ease) backwards;
-      --accent: linear-gradient(90deg, #4f46e5, #a855f7);
-    }
-    body #quiz-list > div:nth-child(3n+2) { --accent: linear-gradient(90deg, #0ea5e9, #6366f1); }
-    body #quiz-list > div:nth-child(3n+3) { --accent: linear-gradient(90deg, #8b5cf6, #ec4899); }
-    #quiz-list > div:nth-child(2) { animation-delay: .05s !important; }
-    #quiz-list > div:nth-child(3) { animation-delay: .1s !important; }
-    #quiz-list > div:nth-child(n+4) { animation-delay: .14s !important; }
-    #quiz-list > div:not(.col-span-full)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--accent); }
-    @media (hover: hover) {
-      body #quiz-list > div:not(.col-span-full):hover { transform: translateY(-5px); box-shadow: 0 0 0 1px #c3c8f2, var(--sh-3); }
-    }
-    #quiz-list h3 { font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; min-height: 2.75em; line-height: 1.38; overflow-wrap: anywhere; }
-    #quiz-list h3:hover { color: var(--primary); }
-    #quiz-list .text-slate-400 { color: var(--muted); }
-    #quiz-list span.rounded-md { border-radius: 99px; padding: 4px 11px; }
-    #quiz-list .border-t { border-color: var(--line); margin-top: 20px; padding-top: 14px; gap: 8px; flex-wrap: wrap; }
-    body #quiz-list .border-t > div button {
-      width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; color: var(--muted);
-    }
-    body #quiz-list .border-t > div button:hover { background: var(--primary-soft); color: var(--primary); transform: translateY(-2px); }
-    body #quiz-list .border-t > div button[title="Xem danh sách nộp bài"]:hover { background: var(--ok-soft); color: var(--ok); }
-    body #quiz-list .border-t > div button[title="Xóa đề"]:hover { background: var(--bad-soft); color: var(--bad); }
-    body #quiz-list .border-t > button { min-height: 38px; padding: 0 16px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-ink); gap: 7px; margin-left: auto; white-space: nowrap; }
-    body #quiz-list .border-t > button:hover { background: var(--grad); color: #fff; box-shadow: var(--sh-brand); }
-
-    /* Trạng thái trống */
-    body #quiz-list > .col-span-full {
-      background: rgba(255,255,255,.72); border: 2px dashed #c5cbee; border-radius: var(--r-xl); padding: 60px 24px;
-    }
-    #quiz-list > .col-span-full > div { width: 76px; height: 76px; border-radius: 24px; background: linear-gradient(145deg, #eef0ff, #f6eaff); color: var(--primary); box-shadow: var(--sh-1); margin-bottom: 18px; }
-    #quiz-list > .col-span-full p:first-of-type { font-size: 18px; color: var(--ink); }
-    #quiz-list > .col-span-full p:last-of-type { color: var(--muted); font-size: 13.5px; line-height: 1.65; margin-top: 6px; }
-    body #quiz-list > .col-span-full button { margin-top: 22px; padding: 12px 22px; font-size: 13.5px; }
-
-    /* ---------- 6. TẠO / SỬA ĐỀ ---------- */
-    body #view-creator > .ui-toolbar {
-      position: sticky; top: 74px; z-index: 30; gap: 12px; padding: 10px 12px; border-radius: 18px;
-      background: rgba(255,255,255,.82); border: 1px solid var(--line); box-shadow: var(--sh-2);
-      -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-    }
-    #view-creator > .ui-toolbar h2 { font-size: 17px; font-weight: 700; color: var(--ink); text-align: center; min-width: 0; }
-    body #view-creator > .ui-toolbar button { min-height: 42px; white-space: nowrap; }
-    body :is(#view-creator, #view-submissions) > .ui-toolbar button:first-child { padding: 0 14px; border-radius: 12px; color: var(--ink-2); }
-    body :is(#view-creator, #view-submissions) > .ui-toolbar button:first-child:hover { background: var(--primary-soft); color: var(--primary-ink); }
-
-    .ui-grid-creator { align-items: start; }
-    body #view-creator .ui-panel {
-      background: rgba(255,255,255,.86); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-2); padding: 22px;
-    }
-    #view-creator .ui-panel h3 { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 700; color: var(--ink); border-color: var(--line); }
-    #view-creator .ui-panel h3.border-b { padding-bottom: 14px; }
-    #view-creator .ui-panel h3 i {
-      width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
-      background: var(--primary-soft); color: var(--primary);
-    }
-    #view-creator .ui-panel label.uppercase { color: var(--muted); font-size: 11px; letter-spacing: .05em; margin-bottom: 6px; }
-    #view-creator .ui-panel hr { border-color: var(--line); }
-    #view-creator .ui-panel > p { color: var(--muted); line-height: 1.65; }
-
-    body #view-creator .ui-drop { border-color: #c9cff0; border-radius: 18px; background: var(--surface-2); padding: 20px 16px; }
-    body #view-creator .ui-drop:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); box-shadow: var(--sh-2); }
-    .ui-drop > i { display: block; width: max-content; margin-left: auto; margin-right: auto; }
-    .ui-drop > i + span { font-size: 13px; color: var(--ink); }
-    .ui-drop > span + span { color: var(--muted); }
-
-    body #view-creator .ui-qhead { gap: 12px; flex-wrap: wrap; padding: 16px 20px; }
-    #view-creator .ui-qhead span { color: var(--muted); font-size: 11px; }
-    #q-count-badge { font-size: 19px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
-    body #view-creator .ui-qhead button { min-height: 40px; padding: 0 14px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-ink); font-weight: 600; font-size: 12.5px; }
-    body #view-creator .ui-qhead button:hover { background: #e0e3ff; transform: translateY(-1px); box-shadow: var(--sh-1); }
-
-    /* Thẻ câu hỏi (do renderCreatorQuestions tạo) */
-    body #creator-questions-list > div { background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: 20px; }
-    body #creator-questions-list > div:focus-within { border-color: #b9bff5; box-shadow: var(--sh-2); }
-    #creator-questions-list > div > div:first-child { align-items: center; }
-    #creator-questions-list > div > div:first-child > span { border-radius: 99px; padding: 6px 13px; }
-    body #creator-questions-list > div > div:first-child > button { width: 36px; height: 36px; border-radius: 11px; color: var(--muted); }
-    body #creator-questions-list > div > div:first-child > button:hover { background: var(--bad-soft); color: var(--bad); }
-    #creator-questions-list [contenteditable] { min-width: 0; overflow-wrap: anywhere; overflow-x: auto; line-height: 1.65; border-radius: 8px; }
-    body #creator-questions-list [contenteditable].p-3 { background: var(--surface-2); border: 1.5px solid var(--line); border-radius: var(--r); }
-    body #creator-questions-list [contenteditable].p-3:focus { background: #fff; border-color: var(--primary); box-shadow: var(--ring); }
-    #creator-questions-list [contenteditable]:not(.p-3) { padding: 4px 8px; }
-    #creator-questions-list [contenteditable]:not(.p-3):focus { background: #fff; box-shadow: 0 0 0 2px rgba(99,102,241,.45); }
-    body #creator-questions-list .space-y-2 > div { border-radius: var(--r); border-width: 1.5px; transition: border-color .2s, background-color .2s; }
-    body #creator-questions-list .space-y-2 > div:hover { border-color: #b9bff5; }
-    body #creator-questions-list .space-y-2 > div.border-emerald-500 { border-color: #34d399; background: var(--ok-soft); }
-    #creator-questions-list input[type="radio"] { width: 18px; height: 18px; flex: none; accent-color: var(--ok); cursor: pointer; }
-    #creator-questions-list input[value="false"] { accent-color: var(--bad); }
-    #creator-questions-list span:empty { display: none; }
-    #creator-questions-list span.uppercase { margin-top: 6px; }
-    #creator-questions-list label { padding: 6px 12px; gap: 6px; border-radius: 99px; background: #fff; border: 1px solid var(--line); font-weight: 600; }
-
-    /* ---------- 7. MÀN VÀO THI ---------- */
-    #view-student-entry > button:first-child { padding: 8px 14px; border-radius: 99px; background: rgba(255,255,255,.75); border: 1px solid var(--line); width: max-content; }
-    #view-student-entry > button:first-child:hover { color: var(--primary); border-color: #b9bff5; transform: translateX(-3px); }
-    body #view-student-entry .ui-entry-card {
-      padding: 0; overflow: hidden; border-radius: var(--r-xl); background: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.9);
-      box-shadow: 0 0 0 1px var(--line), var(--sh-3);
-    }
-    .ui-entry-head { position: relative; overflow: hidden; padding: 30px 24px 26px; background: linear-gradient(125deg, #312e81, #4f46e5 50%, #7c3aed); color: #fff; }
-    .ui-entry-head::after { content: ""; position: absolute; right: -60px; top: -90px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(103,232,249,.45), transparent 68%); pointer-events: none; }
-    .ui-entry-head > *, .ui-score-hero > * { position: relative; z-index: 1; }
-    #view-student-entry .ui-entry-head h2 { color: #fff; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
-    #view-student-entry .ui-entry-head > div { color: rgba(255,255,255,.9); font-size: 14px; }
-    #view-student-entry .ui-entry-head > div > span { padding: 6px 14px; border-radius: 99px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24); }
-    #entry-quiz-code { font-weight: 800; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
-    body #view-student-entry .ui-entry-head button { width: 36px; height: 36px; border-radius: 99px; color: #fff; background: rgba(255,255,255,.16); }
-    body #view-student-entry .ui-entry-head button:hover { background: rgba(255,255,255,.3); color: #fff; }
-    .ui-entry-body { padding: 24px 28px 28px; }
-
-    #view-student-entry .ui-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 0; }
-    #view-student-entry .ui-stats > div {
-      margin: 0; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 14px 16px;
-      border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0;
-    }
-    #view-student-entry .ui-stats span { gap: 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
-    #view-student-entry .ui-stats i { color: var(--primary); width: 16px; }
-    #view-student-entry .ui-stats b { font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.35; }
-    #view-student-entry label.block { color: var(--ink-2); margin-bottom: 6px; }
-
-    body #entry-mode-buttons > button { position: relative; padding: 16px 40px 16px 16px; border-radius: 18px; border-color: var(--line); background: #fff; }
-    body #entry-mode-buttons > button:hover { border-color: #aab1f0; transform: translateY(-2px); box-shadow: var(--sh-2); }
-    body #entry-mode-buttons > button.border-brand-500 { border-color: var(--primary); background: linear-gradient(150deg, #eef0ff, #f7efff); box-shadow: var(--ring); }
-    #entry-mode-buttons > button::after {
-      content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); background: #fff;
-    }
-    #entry-mode-buttons > button.border-brand-500::after { border: 6px solid var(--primary); }
-    body #entry-mode-buttons span:first-child { color: var(--ink-2); font-size: 14.5px; }
-    body #entry-mode-buttons .border-brand-500 span:first-child { color: var(--primary-ink); }
-    #entry-mode-buttons span + span { color: var(--muted); font-size: 12px; line-height: 1.55; }
-
-    body #btn-start-test { height: 56px; border-radius: 18px; background-image: var(--grad); box-shadow: var(--sh-brand); font-size: 16.5px; }
-    body #btn-start-test:hover { filter: brightness(1.08); transform: translateY(-2px); box-shadow: 0 16px 30px -10px rgba(79,70,229,.75); }
-    #btn-start-test i { transition: transform .25s var(--ease); }
-    #btn-start-test:hover i { transform: translateX(5px); }
-    body #view-student-entry .ui-history { border-radius: 99px; border-color: var(--line); background: rgba(255,255,255,.85); color: var(--ink-2); font-size: 14px; font-weight: 600; }
-    body #view-student-entry .ui-history:hover { background: #fff; color: var(--primary); border-color: #b9bff5; transform: translateY(-2px); box-shadow: var(--sh-2); }
-
-    /* ---------- 8. MÀN HÌNH LÀM BÀI ---------- */
-    #view-active-test {
-      --at-bg: #f3f4fc; --at-primary: var(--primary); --at-primary-soft: #b9bdf3; --at-text: var(--ink);
-      --at-line: var(--line-2); --at-ok: var(--ok); --at-warn: var(--warn); --at-bad: var(--bad);
-      font-family: var(--font); color: var(--at-text);
-      background:
-        radial-gradient(42rem 30rem at 0% 0%, rgba(129,140,248,.18), transparent 65%),
-        radial-gradient(40rem 30rem at 100% 100%, rgba(192,132,252,.15), transparent 65%),
-        var(--at-bg);
-      animation: ui-fade .3s ease;
-    }
-    .ui-test-bar { position: relative; z-index: 5; background: rgba(255,255,255,.84) !important; border-color: var(--line) !important; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
-    .ui-test-top { box-shadow: 0 8px 24px -20px rgba(30,34,90,.4); }
-    .ui-test-bottom { z-index: 10; box-shadow: 0 -8px 24px -20px rgba(30,34,90,.4); padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; }
-
-    body .at-iconbtn { width: 44px; height: 44px; flex: none; border-radius: var(--r); display: inline-flex; align-items: center; justify-content: center;
-      background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: 16px; }
-    body .at-iconbtn:hover:not(:disabled) { background: var(--primary-soft); border-color: #bcc2f5; color: var(--primary); transform: translateY(-1px); }
-    body .at-iconbtn:disabled { opacity: .4; cursor: not-allowed; }
-    body .at-iconbtn.at-white { background: #fff; box-shadow: var(--sh-1); }
-    body #exam-timer {
-      height: 44px; padding: 0 16px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-ink);
-      font-weight: 700; font-size: 16px; white-space: nowrap; border: 1px solid #d5d8fb;
-    }
-    #exam-timer i { font-size: 17px; }
-
-    body .at-action { min-width: 150px; height: 48px; padding: 0 28px; border-radius: var(--r); background: var(--grad); color: #fff;
-      font-weight: 700; font-size: 16px; white-space: nowrap; box-shadow: var(--sh-brand); }
-    body .at-action:hover { filter: brightness(1.08); }
-    body .at-action.is-disabled { background: var(--at-primary-soft); box-shadow: none; }
-    body .ui-foot-btn { display: flex; align-items: center; gap: 9px; white-space: nowrap; height: 44px; padding: 0 14px; border-radius: var(--r); color: var(--primary-ink); font-weight: 700; font-size: 15px; }
-    body .ui-foot-btn:hover { background: var(--primary-soft); }
-    .ui-foot-btn i { font-size: 18px; }
-    #at-counter { font-variant-numeric: tabular-nums; }
-
-    .ui-test-col { max-width: 940px !important; }
-    #test-user-info { font-weight: 800; letter-spacing: -.02em; font-size: clamp(19px, 3vw, 24px); overflow-wrap: anywhere; }
-    body #test-mode-badge { margin-top: 8px; padding: 4px 13px; border-radius: 99px; background: rgba(255,255,255,.8); border: 1px solid var(--line); color: var(--muted); }
-    @media (min-width: 640px) { .ui-test-head > div { padding-left: 164px !important; padding-right: 164px !important; } }
-    .ui-test-head > div { padding-top: 14px; padding-bottom: 14px; }
-
-    .at-card { background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--sh-2); padding-bottom: 8px; animation: ui-rise .35s var(--ease) backwards; }
-    .at-card > div:first-child { padding: 28px 30px 0 !important; }
-    .at-card > div:last-child { padding: 0 30px 12px !important; }
-    body .at-card > div:first-child > div:first-child > div:first-child {
-      font-size: 13.5px; font-weight: 800; letter-spacing: .02em; padding: 6px 14px; border-radius: 99px; background: var(--grad); color: #fff;
-    }
-    [id^="q-status-badge-"]:not(:empty) { border-radius: 99px !important; padding: 5px 12px !important; text-align: right; animation: ui-pop .3s var(--ease); }
-    .at-qcontent { font-size: 18px; font-weight: 500; line-height: 1.7; margin-top: 16px !important; overflow-wrap: anywhere; overflow-x: auto; }
-    .at-qcontent p { margin: 0 0 .5em; }
-    .at-qcontent img { border-radius: 8px; }
-    .at-qcontent table { border-collapse: collapse; font-weight: 400; }
-    .at-qcontent td, .at-qcontent th { border: 1px solid var(--line-2); padding: 6px 10px; }
-    .at-divider { display: flex; align-items: center; gap: 16px; color: var(--muted); font-weight: 700; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; text-align: center; margin: 22px 0 18px; }
-    .at-divider::before, .at-divider::after { content: ""; flex: 1; min-width: 12px; height: 1px; background: var(--line); }
-
-    body .at-opt { position: relative; display: flex; align-items: center; gap: 14px; cursor: pointer; margin-bottom: 12px; padding: 10px 14px 10px 10px;
-      border: 1.5px solid var(--line-2); border-radius: 18px; background: #fff; }
-    .at-opt input { position: absolute; opacity: 0; pointer-events: none; }
-    .at-opt .at-letter { flex: none; width: 46px; height: 46px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2);
-      display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; transition: all .2s var(--ease); }
-    .at-opt .at-box { flex: 1; min-width: 0; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; overflow-x: auto; }
-    @media (hover: hover) {
-      body .at-opt:not(.is-locked):not(:has(input:disabled)):hover { border-color: #9ea5f4; transform: translateY(-2px); box-shadow: var(--sh-2); }
-      .at-opt:not(:has(input:disabled)):hover .at-letter { background: var(--primary-soft); color: var(--primary); }
-    }
-    body .at-opt:has(input:focus-visible) { box-shadow: var(--ring); }
-    body .at-opt:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); box-shadow: var(--ring); }
-    .at-opt:has(input:checked) .at-letter, .at-opt:has(input:checked):hover .at-letter { background: var(--grad); border-color: transparent; color: #fff; }
-    body .at-opt.is-good { border-color: var(--at-ok) !important; background: var(--ok-soft) !important; box-shadow: 0 0 0 4px rgba(5,150,105,.14) !important; animation: ui-bounce .45s var(--ease); }
-    .at-opt.is-good .at-letter { background: var(--at-ok) !important; border-color: var(--at-ok) !important; color: #fff !important; }
-    body .at-opt.is-bad { border-color: var(--at-bad) !important; background: var(--bad-soft) !important; box-shadow: 0 0 0 4px rgba(225,29,72,.12) !important; animation: ui-shake .4s ease; }
-    .at-opt.is-bad .at-letter { background: var(--at-bad) !important; border-color: var(--at-bad) !important; color: #fff !important; }
-    body .at-opt.is-locked, body .at-opt:has(input:disabled) { cursor: default; }
-    @keyframes ui-shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 5px 0; } }
-    @keyframes ui-bounce { 40% { scale: 1.018; } }
-
-    .at-tf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 12px;
-      background: #fff; border: 1.5px solid var(--line-2); border-radius: 18px; font-size: 16.5px; line-height: 1.6; transition: border-color .2s, box-shadow .2s; }
-    .at-tf:hover { border-color: #aab1f2; box-shadow: var(--sh-1); }
-    .at-tf > div:first-child { overflow-wrap: anywhere; }
-    .at-tf > div:first-child b { color: var(--primary); }
-    .at-tf .at-tfbtns { display: flex; gap: 6px; margin-left: auto; padding: 4px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
-    body .at-tf label { cursor: pointer; }
-    .at-tf label input { position: absolute; opacity: 0; pointer-events: none; }
-    .at-tf label span { display: inline-block; min-width: 76px; text-align: center; padding: 7px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; color: var(--muted); transition: all .2s var(--ease); }
-    .at-tf label:hover input:not(:disabled) + span { background: #fff; color: var(--ink); box-shadow: var(--sh-1); }
-    .at-tf label input:focus-visible + span { box-shadow: var(--ring); }
-    .at-tf label input[value="true"]:checked + span { background: var(--at-ok); color: #fff; box-shadow: 0 6px 14px -6px rgba(5,150,105,.7); }
-    .at-tf label input[value="false"]:checked + span { background: var(--at-bad); color: #fff; box-shadow: 0 6px 14px -6px rgba(225,29,72,.7); }
-
-    /* Dãy chấm tiến độ */
-    .at-dots { display: flex; align-items: center; gap: 11px; padding: 6px 4px; }
-    body .at-dot { width: 11px; height: 11px; border-radius: 99px; border: 0; background: #c6cbe4; flex: none; cursor: pointer; padding: 0; }
-    body .at-dot:hover { transform: scale(1.35); }
-    body .at-dot.is-answered { background: var(--at-primary); }
-    body .at-dot.is-current { width: 30px; height: 14px; background: #fff; border: 2.5px solid var(--primary); box-shadow: var(--ring); }
-    body .at-dot.is-current.is-answered { background: var(--grad); border-color: var(--primary); }
-    body .at-mark { width: 22px; height: 22px; border-radius: 50%; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; border: 0; padding: 0; color: #fff; }
-    body .at-mark:hover { transform: scale(1.2); }
-    body .at-mark.ok { background: var(--ok); } body .at-mark.warn { background: var(--warn); } body .at-mark.bad { background: var(--bad); }
-    body .at-mark.is-current { width: 28px; height: 28px; font-size: 13px; box-shadow: 0 0 0 2px #fff, 0 0 0 4.5px var(--primary); margin: 0 3px; }
-
-    #at-grid-panel { border-radius: var(--r-lg) !important; box-shadow: var(--sh-3) !important; border-color: var(--line) !important; animation: ui-pop .25s var(--ease); }
-    #at-grid-panel b { font-weight: 800; }
-    body #at-grid-panel .at-gbtn { height: 42px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 700; font-size: 14px; color: var(--ink-2); }
-    body #at-grid-panel .at-gbtn:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
-    body #at-grid-panel .at-gbtn.is-answered { background: var(--grad); border-color: transparent; color: #fff; }
-    body #at-grid-panel .at-gbtn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
-    body #at-grid-panel .at-gbtn.warn { background: var(--warn); border-color: var(--warn); color: var(--ink); }
-    body #at-grid-panel .at-gbtn.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
-    body #at-grid-panel .at-gbtn.is-current { outline: 3px solid var(--ink); outline-offset: 1px; }
-
-    /* ---------- 9. KẾT QUẢ & BẢNG XẾP HẠNG ---------- */
-    #view-result { font-family: var(--font); color: var(--ink); }
-    @media (max-width: 1023px) { .ui-result-grid, .ui-grid-creator { grid-template-columns: minmax(0, 1fr); } }
-    .rs-card { background: rgba(255,255,255,.9); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--sh-2); min-width: 0; }
-    .ui-score-hero { position: relative; overflow: hidden; padding: 24px 18px 22px; border-radius: var(--r-lg); color: #fff; background: linear-gradient(135deg, #312e81, #4f46e5 52%, #8b3cf0); }
-    .ui-score-hero::after { content: ""; position: absolute; width: 240px; height: 240px; right: -90px; top: -110px; border-radius: 50%; background: radial-gradient(circle, rgba(103,232,249,.45), transparent 68%); pointer-events: none; }
-    #result-headline { font-size: 17px; line-height: 1.45; }
-    .ui-score-hero .ui-score {
-      position: relative; z-index: 1; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      width: 168px; height: 168px; margin: 18px auto 0; padding: 0; border-radius: 50%;
-      background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.3); box-shadow: 0 0 0 10px rgba(255,255,255,.07), inset 0 0 30px rgba(255,255,255,.1);
-      animation: ui-pop .55s var(--ease) .1s backwards;
-    }
-    .ui-score > span:first-child { font-size: 12px; opacity: .85; }
-    .ui-score > span:last-child { font-size: 19px; opacity: .95; font-variant-numeric: tabular-nums; }
-    #res-score { font-size: 48px; font-weight: 800; letter-spacing: -.04em; }
-    #res-quiz-title { margin-top: 24px; opacity: .92; overflow-wrap: anywhere; }
-    .rs-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; padding: 12px 4px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
-    .rs-row .rs-l { display: flex; align-items: center; gap: 12px; }
-    .rs-row .rs-l i { width: 32px; height: 32px; flex: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); }
-    .rs-row b { color: var(--ink); font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
-    body #res-wrong-summary { border-radius: var(--r); background: var(--warn-soft); border-color: #fbdc9a; }
-    body .rs-btn { min-height: 48px; padding: 8px 12px; line-height: 1.35; border-radius: var(--r); border: 1.5px solid; font-weight: 700; font-size: 14.5px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
-    body .rs-btn:hover { transform: translateY(-2px); box-shadow: var(--sh-2); }
-    body .rs-btn.orange { color: #b45309; border-color: #fbd38d; background: var(--warn-soft); }
-    body .rs-btn.blue { color: #fff; border-color: transparent; background: var(--grad); }
-    body .rs-btn.red { color: #be123c; border-color: #fecdd6; background: var(--bad-soft); }
-    body #view-result .ui-home { padding: 8px 18px; border-radius: 99px; color: var(--muted); }
-    body #view-result .ui-home:hover { background: var(--primary-soft); color: var(--primary-ink); }
-
-    .ui-trophy { width: 50px; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 21px; color: #fff; background: linear-gradient(145deg, #fbbf24, #f97316); box-shadow: 0 10px 20px -10px rgba(249,115,22,.8); }
-    .ui-lb-title { font-size: clamp(20px, 3vw, 25px); font-weight: 800; letter-spacing: -.02em; }
-    .ui-lb-pill { background: var(--primary-soft); color: var(--primary-ink); border: 1px solid #d5d8fb; }
-    body .ui-lb-share { background: #fff; color: var(--primary-ink); border: 1.5px solid #cfd3f8; border-radius: var(--r); font-size: 14px; }
-    body .ui-lb-share:hover { background: var(--primary-soft); transform: translateY(-2px); box-shadow: var(--sh-1); }
-    body #lb-note { border-radius: var(--r); }
-    body #lb-more { background: var(--grad); border-radius: 99px; box-shadow: var(--sh-brand); font-size: 14px; }
-    body #lb-more:hover { filter: brightness(1.08); transform: translateY(-2px); }
-
-    .lb-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--line); background: #fff; margin-bottom: 12px; transition: transform .25s var(--ease), box-shadow .25s var(--ease); animation: ui-rise .4s var(--ease) backwards; }
-    .lb-item:nth-child(2) { animation-delay: .06s; } .lb-item:nth-child(3) { animation-delay: .12s; }
-    @media (hover: hover) { .lb-item:hover { transform: translateY(-2px); box-shadow: var(--sh-2); } }
-    .lb-item.lb-1 { border-color: #fcd34d; background: linear-gradient(120deg, #fffaeb, #fff3c4); box-shadow: 0 12px 26px -14px rgba(245,158,11,.6); }
-    .lb-item.lb-2 { border-color: #cbd5e1; background: linear-gradient(120deg, #ffffff, #eef2f8); }
-    .lb-item.lb-3 { border-color: #fdba8c; background: linear-gradient(120deg, #fffaf6, #ffeadb); }
-    .lb-item.lb-me { outline: 2.5px solid var(--primary); outline-offset: 2px; }
-    .lb-rank { flex: none; width: 46px; height: 46px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #fff; background: #cbd5e1; }
-    .lb-item.lb-1 .lb-rank { background: linear-gradient(145deg, #fcd34d, #f59e0b); } .lb-item.lb-2 .lb-rank { background: linear-gradient(145deg, #b6c2d4, #7c8ba3); } .lb-item.lb-3 .lb-rank { background: linear-gradient(145deg, #fdba74, #ea580c); }
-    .lb-item.lb-n .lb-rank { width: 46px; height: 46px; font-size: 15px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); }
-    .lb-avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(145deg, #e0e4ff, #f3e4ff); border: 2px solid #fff; box-shadow: var(--sh-1); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: var(--primary-ink); }
-    .lb-name { font-weight: 700; font-size: 16px; color: var(--ink); }
-    body .lb-name span { background: var(--grad) !important; }
-    .lb-pts { font-weight: 800; font-size: 14px; color: var(--ok); }
-    .lb-time { font-size: 12px; color: var(--muted); }
-    .lb-crown { flex: none; margin-left: auto; width: 34px; height: 34px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; }
-    .lb-item.lb-1 .lb-crown { background: #f59e0b; } .lb-item.lb-2 .lb-crown { background: #94a3b8; } .lb-item.lb-3 .lb-crown { background: #f97316; }
-
-    /* Xem đáp án chi tiết */
-    #result-review-container { scroll-margin-top: 84px; }
-    #result-review-container > h3 { font-size: 18px; font-weight: 800; border-color: var(--line-2); }
-    body #result-review-container > div { border-radius: var(--r-lg); border-color: var(--line); box-shadow: var(--sh-1); padding: 22px; overflow-wrap: anywhere; overflow-x: auto; }
-    #result-review-container > div > div:first-child { font-size: 15px; line-height: 1.7; }
-    body #result-review-container .space-y-2 > div { border-radius: var(--r); border-width: 1.5px; padding: 12px 14px; line-height: 1.6; flex-wrap: wrap; gap: 8px; }
-    #result-review-container .space-y-2 > div > div { min-width: 0; }
-
-    /* ---------- 10. DANH SÁCH NỘP BÀI ---------- */
-    body #view-submissions > .ui-toolbar { gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 18px; background: rgba(255,255,255,.86); border-color: var(--line); box-shadow: var(--sh-2); }
-    #submission-quiz-title { font-size: 16px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
-    body #view-submissions > .ui-toolbar button:last-child { min-height: 42px; padding: 0 16px; border-radius: var(--r); background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 8px 18px -10px rgba(5,150,105,.9); font-weight: 600; }
-    body #view-submissions > .ui-toolbar button:last-child:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    body #view-submissions .ui-table-card { border-radius: var(--r-lg); border-color: var(--line); box-shadow: var(--sh-2); }
-    #view-submissions thead { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
-    #view-submissions th { padding: 15px 16px; font-size: 11px; letter-spacing: .05em; white-space: nowrap; }
-    #view-submissions td { padding: 15px 16px; border-color: var(--line); }
-    #view-submissions tbody tr:hover { background: var(--primary-soft); }
-    #view-submissions td span { border-radius: 99px; padding: 4px 11px; white-space: nowrap; display: inline-block; }
-    #view-submissions td:nth-child(4) { font-size: 17px; }
-    #no-submissions-msg { padding: 56px 24px; color: var(--muted); }
-
-    /* ---------- 11. TOAST & POPUP ---------- */
-    body #toast {
-      width: max-content; max-width: min(520px, calc(100vw - 24px)); padding: 12px 18px 12px 14px; gap: 12px; border-radius: 16px; line-height: 1.5;
-      border: 1px solid rgba(255,255,255,.25); box-shadow: var(--sh-3); animation: ui-toast .35s var(--ease);
-      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    }
-    #toast-icon { flex: none; width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,.18); }
-    body #toast.bg-emerald-600 { background: linear-gradient(135deg, rgba(5,150,105,.97), rgba(4,120,87,.97)); }
-    body #toast.bg-rose-600 { background: linear-gradient(135deg, rgba(225,29,72,.97), rgba(190,18,60,.97)); }
-    body #toast.bg-amber-600 { background: linear-gradient(135deg, rgba(194,98,6,.97), rgba(167,73,9,.97)); }
-    body #toast.bg-slate-800 { background: rgba(23,28,58,.94); }
-
-    body .ui-modal { background: rgba(20, 18, 56, .42); -webkit-backdrop-filter: blur(10px) saturate(130%); backdrop-filter: blur(10px) saturate(130%); animation: ui-fade .25s ease; }
-    body .ui-modal > div {
-      border-radius: var(--r-xl); background: rgba(255,255,255,.96); border: 1px solid #fff; box-shadow: var(--sh-3); padding: 26px;
-      max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; animation: ui-pop .35s var(--ease);
-    }
-    .ui-modal h3 { font-weight: 800; letter-spacing: -.01em; color: var(--ink); line-height: 1.4; }
-    .ui-modal h3 > i { flex: none; width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-soft); color: var(--primary); margin-right: 8px; vertical-align: middle; }
-    .ui-modal h3.flex > i { margin-right: 2px; }
-    .ui-modal p { line-height: 1.65; }
-    .ui-modal .border-b, .ui-modal .border-t { border-color: var(--line); }
-    body .ui-modal button { min-height: 40px; border-radius: 12px; white-space: nowrap; }
-    body .ui-modal button[onclick^="app.closeModal"]:has(> .fa-xmark) { flex: none; width: 38px; min-height: 38px; height: 38px; margin-left: 10px; background: var(--surface-2); color: var(--muted); }
-    body .ui-modal button[onclick^="app.closeModal"]:has(> .fa-xmark):hover { background: var(--bad-soft); color: var(--bad); transform: rotate(90deg); }
-    body .ui-modal button[onclick^="app.closeModal"]:not(:has(> .fa-xmark)):hover { background: var(--surface-2); }
-    #share-link-input { min-width: 0; background: var(--surface-2); }
-    #share-cloud-status, #share-warning-length, #cloud-test-result { border-radius: var(--r) !important; line-height: 1.65; overflow-wrap: anywhere; }
-    #modal-delete > div { text-align: center; }
-    #modal-delete > div > div:first-child { margin: 0 auto; width: 64px; height: 64px; border-radius: 22px; font-size: 24px; background: var(--bad-soft); box-shadow: 0 0 0 8px rgba(225,29,72,.06); }
-    #modal-delete .justify-end { justify-content: stretch; gap: 10px; }
-    body #modal-delete button { flex: 1; min-height: 46px; font-size: 13px; }
-    body #modal-delete button:first-child { background: var(--surface-2); border: 1px solid var(--line); }
-    body #btn-confirm-delete { background: linear-gradient(135deg, #f43f5e, #be123c); box-shadow: 0 10px 20px -10px rgba(225,29,72,.8); }
-    #history-body > div { border-radius: var(--r); border-color: var(--line); gap: 12px; background: #fff; transition: border-color .2s, background-color .2s; }
-    #history-body > div:hover { border-color: #b9bff5; background: var(--surface-2); }
-    #history-body > div > div { min-width: 0; overflow-wrap: anywhere; }
-    #history-body > div > div:last-child { flex: none; }
-
-    /* ---------- 12. RESPONSIVE ---------- */
-    @media (max-width: 760px) {
-      .at-card { border-radius: 22px; }
-      .at-card > div:first-child { padding: 18px 16px 0 !important; }
-      .at-card > div:last-child { padding: 0 12px 6px !important; }
-      .at-qcontent { font-size: 16.5px; margin-top: 12px !important; }
-      body .at-opt { gap: 10px; margin-bottom: 10px; padding: 8px 12px 8px 8px; border-radius: 16px; }
-      .at-opt .at-letter { width: 40px; height: 40px; font-size: 15px; border-radius: 12px; }
-      .at-opt .at-box { font-size: 15.5px; }
-      .at-tf { font-size: 15.5px; padding: 12px; }
-      body .at-action { min-width: 96px; height: 44px; padding: 0 16px; font-size: 15px; }
-      body .at-iconbtn { width: 40px; height: 40px; font-size: 15px; }
-      .at-dots { gap: 8px; }
-      body #exam-timer { height: 40px; font-size: 15px; }
-    }
-    @media (max-width: 639px) {
-      #test-palette { display: none; }
-      body :is(input[type="text"], input[type="number"], select, textarea) { font-size: 16px; }
-      body #view-dashboard .ui-hero { padding: 26px 22px; border-radius: 24px; }
-      .ui-chips { margin-top: 14px; gap: 6px; }
-      .ui-chips span { font-size: 11px; padding: 5px 10px; }
-      body #view-creator > .ui-toolbar { top: 70px; gap: 6px; padding: 8px; }
-      #view-creator > .ui-toolbar h2 { font-size: 14px; }
-      body #view-creator > .ui-toolbar button { padding-left: 12px; padding-right: 12px; }
-      body #view-creator .ui-panel { padding: 18px 16px; }
-      body #creator-questions-list > div { padding: 15px 13px; }
-      body #creator-questions-list .space-y-2 > div.items-center { gap: 8px; }
-      .ui-entry-head { padding: 24px 16px 22px; }
-      .ui-entry-body { padding: 18px 16px 20px; }
-      body #result-review-container > div { padding: 16px 14px; }
-      body .ui-test-top { padding-left: 10px; padding-right: 10px; }
-      body .ui-test-bottom { padding-left: 8px; padding-right: 8px; gap: 6px; }
-      body .ui-foot-btn { padding: 0 8px; font-size: 13.5px; gap: 6px; }
-
-      /* Popup dạng bảng trượt từ đáy trên điện thoại */
-      body .ui-modal { align-items: flex-end; padding: 8px; }
-      body .ui-modal > div { max-width: 100%; padding: 22px 18px max(18px, env(safe-area-inset-bottom)); animation: ui-sheet .35s var(--ease); }
-
-      /* Bảng điểm chuyển thành thẻ */
-      #view-submissions table, #view-submissions tbody { display: block; }
-      #view-submissions thead { display: none; }
-      #view-submissions tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 16px; border-color: var(--line); }
-      #view-submissions td { display: block; padding: 0; min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; }
-      #view-submissions td::before { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
-      #view-submissions td:nth-child(1)::before { content: "Học sinh"; }
-      #view-submissions td:nth-child(2)::before { content: "Lớp"; }
-      #view-submissions td:nth-child(3)::before { content: "Hình thức"; }
-      #view-submissions td:nth-child(4)::before { content: "Điểm"; }
-      #view-submissions td:nth-child(5)::before { content: "Đúng / Tổng"; }
-      #view-submissions td:nth-child(6)::before { content: "Lần sai"; }
-      #view-submissions td:nth-child(7)::before { content: "Thời gian"; }
-      #view-submissions td:nth-child(8)::before { content: "Ngày nộp"; }
-    }
-    @media (max-width: 480px) {
-      main { padding-left: 12px; padding-right: 12px; }
-      #app-header > div { padding-left: 12px; padding-right: 12px; gap: 8px; }
-      #app-header p { display: none; }
-      #cloud-badge-text, .ui-wide { display: none; }
-      body #app-header button { min-width: 40px; justify-content: center; padding-left: 12px; padding-right: 12px; }
-      #btn-switch-mode i { margin: 0; }
-      body #entry-mode-buttons > button { padding: 14px 12px; }
-      #entry-mode-buttons > button::after { top: 10px; right: 10px; width: 15px; height: 15px; }
-      #entry-mode-buttons > button.border-brand-500::after { border-width: 5px; }
-      .lb-item { gap: 10px; padding: 11px; }
-      .lb-rank, .lb-item.lb-n .lb-rank { width: 38px; height: 38px; font-size: 15px; border-radius: 12px; }
-      .lb-avatar { width: 38px; height: 38px; font-size: 13px; }
-      .lb-name { font-size: 14.5px; }
-      .lb-crown { width: 28px; height: 28px; font-size: 11px; }
-    }
-    @media (max-width: 420px) {
-      body .at-iconbtn { width: 36px; height: 36px; font-size: 14px; border-radius: 11px; }
-      body .ui-test-top > div { gap: 5px; }
-      body #exam-timer { height: 36px; padding: 0 9px; margin-right: 0; font-size: 13.5px; gap: 5px; }
-      #exam-timer i { display: none; }
-      body .at-action { min-width: 82px; padding: 0 12px; margin-left: 0; font-size: 14px; }
-      body .ui-foot-btn { padding: 0 5px; font-size: 13px; }
-      .ui-test-bottom > div { gap: 4px; }
-      .ui-entry-body #entry-mode-buttons { gap: 8px; }
-    }
-    @media (max-width: 359px) {
-      .ui-foot-btn i { display: none; }
-      .ui-foot-btn:first-child i { display: inline-block; }
-      #exam-timer span { letter-spacing: -.04em; }
-    }
-
-    /* Tôn trọng thiết lập "giảm chuyển động" của thiết bị */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-      .fa-spin { animation-duration: 2s !important; }
-    }
+    /* ===== MÀN KẾT QUẢ + BẢNG XẾP HẠNG ===== */
+    #view-result { font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:#1b2437; }
+    .rs-card { background:#fff; border-radius:10px; box-shadow:0 1px 3px rgba(15,23,42,.06); }
+    .rs-row { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:15px; padding:8px 0; color:#334155; }
+    .rs-row .rs-l { display:flex; align-items:center; gap:10px; }
+    .rs-row .rs-l i { width:18px; text-align:center; color:#475569; }
+    .rs-row b { color:#1b2437; font-weight:700; text-align:right; }
+    .rs-btn { height:42px; border-radius:8px; border:1px solid; font-weight:700; font-size:15px; background:#fff; display:flex; align-items:center; justify-content:center; gap:8px; transition:background .15s; width:100%; }
+    .rs-btn.orange { color:#f97316; border-color:#f97316; } .rs-btn.orange:hover { background:#fff7ed; }
+    .rs-btn.blue { color:#1e40af; border-color:#1e40af; } .rs-btn.blue:hover { background:#eff6ff; }
+    .rs-btn.red { color:#dc2626; border-color:#dc2626; } .rs-btn.red:hover { background:#fef2f2; }
+    .lb-item { display:flex; align-items:center; gap:14px; padding:14px 18px; border-radius:10px; border:1.5px solid #e2e8f0; background:#fff; margin-bottom:14px; }
+    .lb-item.lb-1 { border-color:#facc15; background:linear-gradient(180deg,#fffbe6,#fff8d1); box-shadow:0 4px 14px rgba(250,204,21,.25); }
+    .lb-item.lb-2 { border-color:#94a3b8; background:#f1f5f9; }
+    .lb-item.lb-3 { border-color:#f97316; background:#fff0e8; }
+    .lb-item.lb-me { outline:2px solid #1f4fd8; outline-offset:1px; }
+    .lb-rank { flex:none; width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; color:#fff; background:#cbd5e1; }
+    .lb-item.lb-1 .lb-rank { background:#facc15; } .lb-item.lb-2 .lb-rank { background:#94a3b8; } .lb-item.lb-3 .lb-rank { background:#f97316; }
+    .lb-item.lb-n .lb-rank { width:40px; height:40px; font-size:16px; color:#475569; background:#e2e8f0; }
+    .lb-avatar { flex:none; width:48px; height:48px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-size:21px; color:#111827; }
+    .lb-name { font-weight:700; font-size:17px; color:#1b2437; }
+    .lb-pts { font-weight:700; font-size:15px; color:#65a30d; }
+    .lb-time { font-size:12.5px; color:#64748b; }
+    .lb-crown { flex:none; margin-left:auto; width:34px; height:34px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; }
+    .lb-item.lb-1 .lb-crown { background:#fcd34d; } .lb-item.lb-2 .lb-crown { background:#e5e7eb; } .lb-item.lb-3 .lb-crown { background:#fdba74; }
+    @media (max-width:640px) { .lb-item { gap:10px; padding:12px; } .lb-rank { width:42px; height:42px; font-size:17px; } .lb-avatar { width:40px; height:40px; font-size:17px; } .lb-name { font-size:15px; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
@@ -661,8 +148,8 @@
   <!-- TOP NAVBAR -->
   <header id="app-header" class="bg-white border-b border-slate-200 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="ui-brand flex items-center space-x-3 cursor-pointer" onclick="app.navTo('dashboard')">
-        <div class="ui-logo w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="app.navTo('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md">
           <i class="fa-solid fa-graduation-cap text-lg"></i>
         </div>
         <div>
@@ -671,12 +158,16 @@
         </div>
       </div>
       <div class="flex items-center space-x-2">
+        <button id="btn-pvp-join" onclick="app.openPvpJoin()" class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition text-rose-600 border-rose-200 bg-rose-50 hover:bg-rose-100" title="Vào phòng PvP 1 VS 1 bằng ID phòng">
+          <i class="fa-solid fa-bolt text-sm"></i>
+          <span>Vào phòng PvP</span>
+        </button>
         <button id="btn-cloud-config" onclick="app.openModal('modal-cloud')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 border-slate-300 hover:bg-slate-50" title="Cấu hình Supabase Cloud">
           <i class="fa-solid fa-cloud text-sm"></i>
           <span id="cloud-badge-text">Kết nối Cloud</span>
         </button>
         <button id="btn-switch-mode" onclick="app.navTo('dashboard')" class="hidden text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-          <i class="fa-solid fa-arrow-left mr-1"></i> <span class="ui-wide">Quay lại Quản lý</span>
+          <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại Quản lý
         </button>
       </div>
     </div>
@@ -687,19 +178,17 @@
     
     <!-- VIEW 1: DASHBOARD (TEACHER) -->
     <section id="view-dashboard" class="space-y-6">
-      <div class="ui-hero flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
         <div>
           <h2 class="text-2xl font-bold text-slate-900">Ngân hàng đề thi</h2>
           <p class="text-slate-500 text-sm mt-1">Tạo, chia sẻ và theo dõi kết quả học sinh làm bài thi/luyện tập.</p>
-          <div class="ui-chips">
-            <span><i class="fa-solid fa-file-import"></i> Nhập Word &amp; PDF</span>
-            <span><i class="fa-solid fa-link"></i> Chia sẻ bằng link</span>
-            <span><i class="fa-solid fa-square-check"></i> Chấm điểm tự động</span>
-          </div>
         </div>
         <div class="flex flex-wrap gap-2 w-full sm:w-auto">
           <button onclick="app.startCreateQuiz()" class="flex-1 sm:flex-none bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-plus"></i> Tạo đề mới
+          </button>
+          <button onclick="app.openPvpJoin()" class="flex-1 sm:flex-none bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Vào phòng PvP
           </button>
         </div>
       </div>
@@ -710,9 +199,9 @@
 
     <!-- VIEW 2: QUIZ CREATOR / EDITOR -->
     <section id="view-creator" class="hidden space-y-6">
-      <div class="ui-toolbar flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
+      <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
         <button onclick="app.navTo('dashboard')" class="text-slate-600 hover:text-slate-900 text-sm font-medium">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Hủy<span class="ui-wide"> & Quay lại</span>
+          <i class="fa-solid fa-arrow-left mr-1"></i> Hủy & Quay lại
         </button>
         <h2 id="creator-heading" class="text-lg font-bold text-slate-800">Tạo đề thi mới</h2>
         <button onclick="app.saveCurrentQuiz()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow">
@@ -720,10 +209,10 @@
         </button>
       </div>
 
-      <div class="ui-grid-creator grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Settings Column -->
-        <div class="ui-panel bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="font-bold text-base text-slate-900 border-b pb-2"><i class="fa-solid fa-sliders"></i>1. Thông tin chung</h3>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-base text-slate-900 border-b pb-2">1. Thông tin chung</h3>
           <div>
             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tên đề thi / bài tập</label>
             <input type="text" id="quiz-title" placeholder="VD: Ôn tập Giữa kì 1 - Môn Toán 12" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-sm">
@@ -743,18 +232,18 @@
 
           <hr class="border-slate-100">
 
-          <h3 class="font-bold text-base text-slate-900"><i class="fa-solid fa-wand-magic-sparkles"></i>2. Nhập file thông minh</h3>
+          <h3 class="font-bold text-base text-slate-900">2. Nhập file thông minh</h3>
           <p class="text-xs text-slate-500">Tự nhận diện câu hỏi Trắc nghiệm A/B/C/D & Đúng Sai. Tự lấy đáp án nếu chữ in đậm hoặc tô đỏ.</p>
 
           <div class="space-y-3">
-            <label class="ui-drop block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
+            <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
               <i class="fa-solid fa-file-word text-blue-600 text-3xl mb-2"></i>
               <span class="block text-xs font-semibold text-slate-700">Tải lên file Word (.docx)</span>
               <span class="block text-[11px] text-slate-400 mt-0.5">Giữ ảnh, bảng biểu và tô đỏ đáp án</span>
               <input type="file" id="input-file-docx" accept=".docx" class="hidden" onchange="app.handleDocxUpload(this)">
             </label>
 
-            <label class="ui-drop block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
+            <label class="block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
               <i class="fa-solid fa-file-pdf text-rose-600 text-3xl mb-2"></i>
               <span class="block text-xs font-semibold text-slate-700">Tải lên file PDF (.pdf)</span>
               <span class="block text-[11px] text-slate-400 mt-0.5">Tự bóc tách nội dung văn bản</span>
@@ -764,8 +253,8 @@
         </div>
 
         <!-- Question Preview & Editor -->
-        <div class="lg:col-span-2 space-y-4 min-w-0">
-          <div class="ui-panel ui-qhead bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Danh sách câu hỏi</span>
               <h4 class="font-bold text-slate-800 text-base" id="q-count-badge">Tổng số: 0 câu</h4>
@@ -791,18 +280,14 @@
         <i class="fa-solid fa-chevron-left text-xs"></i> Quay lại
       </button>
 
-      <div class="ui-entry-card bg-white rounded-xl shadow-md p-5 sm:p-7">
-        <div class="ui-entry-head">
+      <div class="bg-white rounded-xl shadow-md p-5 sm:p-7">
         <h2 id="entry-quiz-title" class="text-center text-[22px] sm:text-[24px] font-semibold text-slate-900 leading-snug break-words">Bài kiểm tra trực tuyến</h2>
         <div class="flex items-center justify-center gap-3 mt-3 text-[15px] font-medium text-slate-800">
           <span>Mã đề thi: <span id="entry-quiz-code">------</span></span>
           <button type="button" onclick="app.copyQuizCode()" class="text-brand-600 hover:text-brand-700" title="Sao chép mã đề"><i class="fa-regular fa-copy text-lg"></i></button>
         </div>
-        </div>
 
-        <div class="ui-entry-body">
-
-        <div class="ui-stats mt-6 space-y-4 text-[16px] text-slate-800">
+        <div class="mt-6 space-y-4 text-[16px] text-slate-800">
           <div class="flex items-center justify-between gap-3">
             <span class="flex items-center gap-3"><i class="fa-regular fa-clock w-5 text-center text-slate-600"></i> Thời gian làm bài</span>
             <b id="entry-duration">45 phút</b>
@@ -848,15 +333,14 @@
           </div>
         </div>
 
-        <button id="btn-start-test" onclick="app.startTest()" class="w-full mt-5 h-[50px] rounded-lg text-white font-bold text-[16px] shadow transition hover:brightness-95 active:scale-[.99]">
+        <button id="btn-start-test" onclick="app.startTest()" class="w-full mt-5 h-[50px] rounded-lg text-white font-bold text-[16px] shadow transition hover:brightness-95 active:scale-[.99]" style="background:#f97316">
           <span id="btn-start-label">Bắt đầu luyện tập</span> <i class="fa-solid fa-chevron-right text-xs ml-1"></i>
         </button>
-        </div>
       </div>
 
       <div class="text-center mt-5">
-        <button type="button" onclick="app.openHistory()" class="ui-history px-6 py-3 bg-white border border-slate-200 rounded-lg text-slate-600 font-medium shadow-sm hover:bg-slate-50 transition">
-          <i class="fa-solid fa-clock-rotate-left mr-2"></i>Xem lịch sử làm bài
+        <button type="button" onclick="app.openHistory()" class="px-6 py-3 bg-white border border-slate-200 rounded-lg text-slate-600 font-medium shadow-sm hover:bg-slate-50 transition">
+          Xem lịch sử làm bài
         </button>
       </div>
     </section>
@@ -864,9 +348,12 @@
     <!-- VIEW 4: ACTIVE TESTING (kiểu Azota) -->
     <section id="view-active-test" class="hidden fixed inset-0 z-[60] flex flex-col">
       <!-- Thanh trên -->
-      <div class="ui-test-bar ui-test-top bg-white border-b border-slate-200 h-[68px] px-4 sm:px-5 flex items-center justify-between shrink-0">
+      <div class="bg-white border-b border-slate-200 h-[68px] px-4 sm:px-5 flex items-center justify-between shrink-0">
         <button type="button" onclick="app.leaveTest()" class="at-iconbtn at-white" title="Quay lại"><i class="fa-solid fa-chevron-left"></i></button>
         <div class="flex items-center gap-2 sm:gap-3">
+          <div id="pvp-hud" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold max-w-[42vw]" style="display:none">
+            <i class="fa-solid fa-bolt"></i><span id="pvp-hud-text" class="truncate"></span>
+          </div>
           <div id="exam-timer" class="flex items-center gap-2 mr-1 sm:mr-5 font-medium text-[17px] tabular-nums">
             <i class="fa-regular fa-clock text-[20px]"></i><span id="timer-display">00 : 00 : 00</span>
           </div>
@@ -879,8 +366,8 @@
 
       <!-- Nội dung cuộn -->
       <div id="at-scroll" class="flex-1 overflow-y-auto custom-scroll">
-        <div class="ui-test-col max-w-[1300px] mx-auto px-3 sm:px-4 pb-8">
-          <div class="ui-test-head relative flex items-center justify-center min-h-[88px] sm:min-h-[110px]">
+        <div class="max-w-[1300px] mx-auto px-3 sm:px-4 pb-8">
+          <div class="relative flex items-center justify-center min-h-[88px] sm:min-h-[110px]">
             <div class="text-center px-2">
               <h2 id="test-user-info" class="text-[22px] sm:text-[26px] font-bold leading-tight">Học sinh</h2>
               <span id="test-mode-badge" class="inline-block mt-1 text-[12px] font-medium text-slate-500"></span>
@@ -892,13 +379,13 @@
       </div>
 
       <!-- Thanh dưới -->
-      <div class="ui-test-bar ui-test-bottom bg-white border-t border-slate-200 shrink-0 px-3 sm:px-8 py-3 flex items-center justify-between gap-3 relative">
+      <div class="bg-white border-t border-slate-200 shrink-0 px-3 sm:px-8 py-3 flex items-center justify-between gap-3 relative">
         <div class="flex items-center gap-4 sm:gap-8 min-w-0">
-          <button type="button" onclick="app.restartTest()" class="ui-foot-btn">
-            <i class="fa-solid fa-rotate-left"></i><span class="hidden md:inline">Bắt đầu lại</span>
+          <button type="button" onclick="app.restartTest()" class="flex items-center gap-2 font-bold text-[18px] whitespace-nowrap" style="color:#1f4fd8">
+            <i class="fa-solid fa-rotate-left text-[22px]"></i><span class="hidden md:inline">Bắt đầu lại</span>
           </button>
-          <button type="button" onclick="app.toggleGridPanel()" class="ui-foot-btn" title="Danh sách câu hỏi">
-            <i class="fa-regular fa-rectangle-list"></i><span id="at-counter">Câu 1/1</span>
+          <button type="button" onclick="app.toggleGridPanel()" class="flex items-center gap-2 font-bold text-[18px] whitespace-nowrap" style="color:#1f4fd8" title="Danh sách câu hỏi">
+            <i class="fa-regular fa-rectangle-list text-[22px]"></i><span id="at-counter">Câu 1/1</span>
           </button>
           <div id="test-palette" class="at-dots overflow-hidden min-w-0"></div>
         </div>
@@ -916,10 +403,10 @@
           </div>
           <div id="at-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-2 max-h-[45vh] overflow-y-auto custom-scroll p-1"></div>
           <div class="mt-3 pt-3 border-t flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-slate-500">
-            <span><i class="inline-block w-3 h-3 rounded" style="background:var(--primary)"></i> Đã chọn</span>
-            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:var(--ok)"></i> Đúng</span>
-            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:var(--bad)"></i> Đã thử sai</span>
-            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:var(--warn)"></i> Đúng sau khi sai (tính sai)</span>
+            <span><i class="inline-block w-3 h-3 rounded" style="background:#1f4fd8"></i> Đã chọn</span>
+            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:#2ea44f"></i> Đúng</span>
+            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:#e5484d"></i> Đã thử sai</span>
+            <span class="practice-only"><i class="inline-block w-3 h-3 rounded" style="background:#f5b400"></i> Đúng sau khi sai (tính sai)</span>
             <span><i class="inline-block w-3 h-3 rounded bg-slate-200"></i> Chưa làm</span>
           </div>
         </div>
@@ -928,15 +415,15 @@
 
     <!-- VIEW 5: RESULTS & LEADERBOARD -->
     <section id="view-result" class="hidden max-w-5xl mx-auto space-y-6">
-      <div class="ui-result-grid grid lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] gap-5 items-start">
+      <div class="grid lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] gap-5 items-start">
 
         <!-- Cột trái: điểm + thông tin -->
         <div class="rs-card p-5 flex flex-col">
-          <div class="ui-score-hero text-center">
+          <div class="text-center">
             <h2 class="text-[20px] font-bold" id="result-headline">Bài làm của bạn đã được gửi đi</h2>
-            <div class="ui-score mt-3 flex items-baseline justify-center gap-3 pb-3 border-b border-slate-100">
+            <div class="mt-3 flex items-baseline justify-center gap-3 pb-3 border-b border-slate-100">
               <span class="font-medium text-[15px]">Điểm của bạn:</span>
-              <span class="font-bold leading-none"><span id="res-score">0</span>/10</span>
+              <span class="text-[32px] font-bold leading-none"><span id="res-score">0</span>/10</span>
             </div>
             <p id="res-quiz-title" class="mt-3 font-medium text-[15px] break-words"></p>
           </div>
@@ -955,23 +442,23 @@
             <button onclick="app.toggleReviewMode()" class="rs-btn blue">Xem đáp án <i class="fa-solid fa-chevron-right text-xs"></i></button>
           </div>
           <button id="btn-retry-wrong" onclick="app.retryWrong()" class="rs-btn red mt-3"><i class="fa-solid fa-rotate-left"></i> <span id="btn-retry-wrong-label">Luyện tập lại câu sai</span></button>
-          <button onclick="app.navTo('dashboard')" class="ui-home mt-3 text-sm text-slate-500 hover:text-slate-800 font-medium self-center"><i class="fa-solid fa-house mr-2"></i>Về trang chủ</button>
+          <button onclick="app.navTo('dashboard')" class="mt-3 text-sm text-slate-500 hover:text-slate-800 font-medium self-center">Về trang chủ</button>
         </div>
 
         <!-- Cột phải: bảng xếp hạng -->
         <div class="rs-card p-5 sm:p-6">
           <div class="flex items-center gap-3 flex-wrap">
-            <span class="ui-trophy"><i class="fa-solid fa-trophy"></i></span>
-            <h3 class="ui-lb-title">Bảng xếp hạng</h3>
-            <span id="lb-count" class="ui-lb-pill text-[13px] font-semibold px-3 py-1 rounded-full">0 Thí sinh</span>
+            <i class="fa-solid fa-trophy text-[26px]" style="color:#eab308"></i>
+            <h3 class="text-[26px] font-bold">Bảng xếp hạng</h3>
+            <span id="lb-count" class="text-[13px] font-medium px-3 py-1 rounded-full border" style="background:#e8ecfb;border-color:#b9c4ee;color:#1f3a9e">0 Thí sinh</span>
           </div>
-          <button onclick="app.shareLeaderboard()" class="ui-lb-share mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-lg border font-bold text-[15px]">
+          <button onclick="app.shareLeaderboard()" class="mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-lg border font-bold text-[15px]" style="background:#e8ecfb;border-color:#b9c4ee;color:#1f3a9e">
             <i class="fa-solid fa-share-nodes"></i> Chia sẻ
           </button>
           <div id="lb-note" class="hidden mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></div>
           <div id="lb-list" class="mt-5"></div>
           <div class="text-center mt-2">
-            <button id="lb-more" onclick="app.lbShowMore()" class="hidden px-8 h-11 rounded-lg text-white font-bold text-[15px]">Xem thêm <i class="fa-solid fa-chevron-right text-xs ml-1"></i></button>
+            <button id="lb-more" onclick="app.lbShowMore()" class="hidden px-8 h-11 rounded-lg text-white font-bold text-[15px]" style="background:#1f3fae">Xem thêm <i class="fa-solid fa-chevron-right text-xs ml-1"></i></button>
           </div>
         </div>
       </div>
@@ -981,9 +468,9 @@
 
     <!-- VIEW 6: TEACHER RESULTS VIEWER -->
     <section id="view-submissions" class="hidden space-y-6">
-      <div class="ui-toolbar flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
+      <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
         <button onclick="app.navTo('dashboard')" class="text-slate-600 hover:text-slate-900 text-sm font-medium">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại<span class="ui-wide"> Ngân hàng đề</span>
+          <i class="fa-solid fa-arrow-left mr-1"></i> Quay lại Ngân hàng đề
         </button>
         <h2 id="submission-quiz-title" class="text-lg font-bold text-slate-800">Kết quả nộp bài của học sinh</h2>
         <button onclick="app.exportSubmissionsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
@@ -991,7 +478,7 @@
         </button>
       </div>
 
-      <div class="ui-table-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
@@ -1024,7 +511,7 @@
   </div>
 
   <!-- MODAL: LỊCH SỬ LÀM BÀI -->
-  <div id="modal-history" class="ui-modal fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="modal-history" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3">
       <div class="flex justify-between items-center border-b pb-3">
         <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-clock-rotate-left text-brand-600 mr-2"></i>Lịch sử làm bài</h3>
@@ -1035,7 +522,7 @@
   </div>
 
   <!-- MODAL: DELETE CONFIRMATION -->
-  <div id="modal-delete" class="ui-modal fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="modal-delete" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
       <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-xl">
         <i class="fa-solid fa-trash-can"></i>
@@ -1043,6 +530,11 @@
       <div>
         <h3 class="text-lg font-bold text-slate-900">Xác nhận xóa đề thi?</h3>
         <p class="text-xs text-slate-500 mt-1">Toàn bộ câu hỏi và kết quả đã làm của học sinh đối với đề này sẽ bị xóa và không thể khôi phục.</p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Nhập mã PIN giáo viên để xóa</label>
+        <input type="password" id="delete-pin" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Mã PIN" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-rose-500 outline-none text-sm tracking-widest" onkeydown="if(event.key==='Enter')document.getElementById('btn-confirm-delete').click()">
+        <p id="delete-pin-error" class="hidden text-xs text-rose-600 mt-1"><i class="fa-solid fa-circle-xmark mr-1"></i>Mã PIN không đúng.</p>
       </div>
       <div class="flex gap-2 justify-end pt-2">
         <button onclick="app.closeModal('modal-delete')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>
@@ -1052,17 +544,28 @@
   </div>
 
   <!-- MODAL: SHARE QUIZ LINK -->
-  <div id="modal-share" class="ui-modal fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="modal-share" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-share-nodes text-brand-600"></i> Chia sẻ đề thi cho học sinh
         </h3>
-        <button onclick="app.closeModal('modal-share')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="app.closeShareModal()" class="text-slate-400 hover:text-slate-600">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
       
+      <!-- Chọn kiểu chia sẻ -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="share-tab-practice" onclick="app.setShareTab('practice')" class="p-3 border-2 border-brand-500 bg-brand-50 rounded-xl text-sm font-bold text-brand-700 transition">
+          <i class="fa-solid fa-dumbbell mr-1"></i> Luyện tập
+        </button>
+        <button type="button" id="share-tab-pvp" onclick="app.setShareTab('pvp')" class="p-3 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-600 transition hover:bg-slate-50">
+          <i class="fa-solid fa-bolt mr-1"></i> PvP 1 VS 1
+        </button>
+      </div>
+
+      <div id="share-practice-panel" class="space-y-4">
       <p class="text-xs text-slate-500" id="share-modal-desc">Học sinh mở link trên mọi thiết bị để làm bài ngay không cần đăng nhập.</p>
 
       <div class="space-y-2">
@@ -1082,11 +585,36 @@
       <div id="share-warning-length" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
         <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Đang dùng link nén dự phòng:</strong> Hãy kiểm tra cấu hình Supabase để dùng link ngắn và lưu điểm về máy giáo viên.
       </div>
+      </div><!-- /share-practice-panel -->
+
+      <!-- PvP 1 VS 1 -->
+      <div id="share-pvp-panel" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b>. Kết thúc sẽ có điểm, thời gian và người thắng.</p>
+        <div id="pvp-host-nosb" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>PvP cần kết nối Supabase Cloud</strong> để đồng bộ trực tuyến.
+          <button type="button" onclick="app.openModal('modal-cloud')" class="underline font-semibold ml-1">Cấu hình ngay</button>
+        </div>
+        <div id="pvp-host-body" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên của bạn trong trận</label>
+            <input type="text" id="pvp-host-name" maxlength="30" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+          </div>
+          <div class="text-center bg-brand-50 border-2 border-brand-500 rounded-xl py-4">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">ID phòng</div>
+            <div id="pvp-room-id" class="text-3xl font-black tracking-[0.3em] text-brand-700 select-all pl-[0.3em]">------</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="app.pvpCopy('id')" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 text-xs font-medium rounded-lg"><i class="fa-solid fa-copy mr-1"></i> Sao chép ID</button>
+            <button type="button" onclick="app.pvpCopy('link')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-xs font-medium rounded-lg"><i class="fa-solid fa-link mr-1"></i> Sao chép link phòng</button>
+          </div>
+          <div id="pvp-host-status" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- MODAL: SUPABASE CONFIGURATION (ĐÃ BỔ SUNG NÚT TEST KẾT NỐI) -->
-  <div id="modal-cloud" class="ui-modal fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="modal-cloud" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -1127,6 +655,39 @@
   </div>
 
   <!-- APPLICATION LOGIC IN JAVASCRIPT -->
+  <!-- ============ PvP 1 VS 1: JOIN / OVERLAY / RESULT ============ -->
+  <div id="modal-pvp-join" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-bolt text-rose-500"></i> Vào phòng PvP 1 VS 1</h3>
+        <button onclick="app.closeModal('modal-pvp-join')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">ID phòng *</label>
+        <input type="text" id="pvp-join-room" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="VD: K7M2QX" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-lg font-black tracking-[0.25em] uppercase text-center" onkeydown="if(event.key==='Enter')app.pvpJoin()">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên của bạn *</label>
+        <input type="text" id="pvp-join-name" maxlength="30" placeholder="Ví dụ: Trần Thị B" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-sm" onkeydown="if(event.key==='Enter')app.pvpJoin()">
+      </div>
+      <div id="pvp-join-error" class="hidden p-3 bg-rose-50 rounded-lg text-rose-700 text-xs border border-rose-200"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="app.closeModal('modal-pvp-join')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>
+        <button onclick="app.pvpJoin()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg"><i class="fa-solid fa-right-to-bracket mr-1"></i> Vào phòng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pvp-overlay" class="fixed inset-0 z-[75] bg-slate-900/85 backdrop-blur-sm hidden items-center justify-center p-4" style="display:none">
+    <div id="pvp-overlay-body" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-3"></div>
+  </div>
+
+  <div id="pvp-result" class="fixed inset-0 z-[75] bg-slate-900/85 backdrop-blur-sm overflow-y-auto p-4" style="display:none">
+    <div class="min-h-full flex items-center justify-center">
+      <div id="pvp-result-body" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4"></div>
+    </div>
+  </div>
+
   <script>
     /**
      * AZOFATLITE CORE CONTROLLER
@@ -1136,6 +697,7 @@
       DEFAULT_URL: "https://jzlevapweqnoxxctjfri.supabase.co",
       DEFAULT_KEY: "", // << DÁN ANON KEY BẮT ĐẦU BẰNG "eyJ..." VÀO ĐÂY (NẾU MUỐN CỐ ĐỊNH)
 
+      TEACHER_PIN: "9999", // Mã PIN giáo viên để xóa đề
       quizzes: [],
       currentQuiz: null,
       editingQuizIndex: null,
@@ -1146,6 +708,7 @@
         this.loadLocalStorage();
         this.initSupabase();
         this.checkUrlForSharedQuiz();
+        this.syncQuizzesFromCloud();
         this.bindKeyboard();
 
         if (window.pdfjsLib) {
@@ -1333,6 +896,13 @@
       async checkUrlForSharedQuiz() {
         const urlParams = new URLSearchParams(window.location.search);
         const hash = window.location.hash;
+
+        const pvpRoom = urlParams.get('pvp');
+        if (pvpRoom && !urlParams.get('quizId')) {
+          this.renderQuizList();
+          this.openPvpJoin(pvpRoom);
+          return;
+        }
 
         const quizId = urlParams.get('quizId');
         if (quizId) {
@@ -1532,6 +1102,10 @@
             this.showToast(`Cảnh báo Cloud: ${error.message}`, 'warning');
             return false;
           }
+          try {
+            const ids = JSON.parse(localStorage.getItem('azota_cloud_ids') || '[]');
+            if (!ids.includes(quiz.id)) { ids.push(quiz.id); localStorage.setItem('azota_cloud_ids', JSON.stringify(ids)); }
+          } catch (e) {}
           return true;
         } catch(e) {
           console.error("Lỗi kết nối Cloud:", e);
@@ -1539,10 +1113,69 @@
         }
       },
 
+      // Tải toàn bộ đề từ Supabase để MỌI thiết bị mở link đều thấy đề trong Ngân hàng đề thi
+      async syncQuizzesFromCloud() {
+        if (!this.supabaseClient) return;
+        try {
+          const { data, error } = await this.supabaseClient.from('quizzes').select('id, data');
+          if (error || !data) { console.error('Lỗi tải danh sách đề từ Cloud:', error); return; }
+
+          const cloudMap = new Map();
+          data.forEach(r => { if (r && r.data && r.data.id) cloudMap.set(r.data.id, r.data); });
+
+          let knownIds = [];
+          try { knownIds = JSON.parse(localStorage.getItem('azota_cloud_ids') || '[]'); } catch (e) {}
+
+          const merged = new Map(cloudMap);
+          const toUpload = [];
+          this.quizzes.forEach(q => {
+            if (cloudMap.has(q.id)) return;
+            // Đề từng có trên Cloud nhưng nay không còn => đã bị xóa ở thiết bị khác, bỏ đi
+            if (knownIds.includes(q.id)) return;
+            // Đề chỉ có ở máy này => đẩy lên Cloud để mọi người cùng thấy
+            merged.set(q.id, q);
+            toUpload.push(q);
+          });
+
+          for (const q of toUpload) await this.syncQuizToCloud(q);
+
+          this.quizzes = Array.from(merged.values())
+            .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          this.saveLocalStorage();
+          localStorage.setItem('azota_cloud_ids', JSON.stringify(this.quizzes.map(q => q.id)));
+
+          const dash = document.getElementById('view-dashboard');
+          if (dash && !dash.classList.contains('hidden')) this.renderQuizList();
+        } catch (e) {
+          console.error('Lỗi đồng bộ danh sách đề:', e);
+        }
+      },
+
+      async deleteQuizFromCloud(id) {
+        if (!this.supabaseClient) return;
+        try {
+          const { error } = await this.supabaseClient.from('quizzes').delete().eq('id', id);
+          if (error) this.showToast('Không xóa được đề trên Cloud: ' + error.message, 'warning');
+        } catch (e) { console.error(e); }
+      },
+
       confirmDeleteQuiz(index) {
         const modal = document.getElementById('modal-delete');
         modal.classList.remove('hidden');
+        const pinInput = document.getElementById('delete-pin');
+        const pinErr = document.getElementById('delete-pin-error');
+        pinInput.value = '';
+        pinErr.classList.add('hidden');
+        setTimeout(() => pinInput.focus(), 50);
         document.getElementById('btn-confirm-delete').onclick = () => {
+          if (pinInput.value.trim() !== this.TEACHER_PIN) {
+            pinErr.classList.remove('hidden');
+            pinInput.value = '';
+            pinInput.focus();
+            return;
+          }
+          const removed = this.quizzes[index];
+          if (removed) this.deleteQuizFromCloud(removed.id);
           this.quizzes.splice(index, 1);
           this.saveLocalStorage();
           this.closeModal('modal-delete');
@@ -2464,6 +2097,8 @@
      // ---------------- SHARE & LINK GENERATION (ĐÃ FIX TRIỆT ĐỂ) ----------------
       async shareQuiz(index) {
         const quiz = this.quizzes[index];
+        this._shareQuiz = quiz;          // PvP: đề đang được chia sẻ
+        this.setShareTab('practice');    // luôn mở ở tab Luyện tập (giữ nguyên hành vi cũ)
         const modal = document.getElementById('modal-share');
         const input = document.getElementById('share-link-input');
         const warning = document.getElementById('share-warning-length');
@@ -2699,7 +2334,7 @@
           display.innerText = this.fmtClock(remaining);
           if (remaining <= 0) {
             clearInterval(ses.timerInterval);
-            alert('Đã hết thời gian làm bài! Hệ thống tự động thu bài.');
+            if (!ses.pvp) alert('Đã hết thời gian làm bài! Hệ thống tự động thu bài.');
             this.finishExam(false);
           }
         };
@@ -2729,12 +2364,19 @@
         else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
       },
       leaveTest() {
+        if (this.testSession && this.testSession.pvp && this.pvp) {
+          if (!confirm('Thoát khỏi trận PvP? Bạn sẽ bị xử thua.')) return;
+          if (this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
+          this.pvpLeave();
+          return;
+        }
         if (!confirm('Thoát khỏi bài làm? Tiến độ hiện tại sẽ không được lưu.')) return;
         if (this.testSession && this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
         if (document.fullscreenElement) document.exitFullscreen();
         this.navTo('dashboard');
       },
       restartTest() {
+        if (this.testSession && this.testSession.pvp) { this.showToast('Không thể bắt đầu lại trong trận PvP.', 'warning'); return; }
         if (!confirm('Bắt đầu lại bài làm từ đầu (đảo lại thứ tự câu hỏi)?')) return;
         if (this.testSession && this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
         if (this.testSession && this.testSession.partial) this._retryQuestions = JSON.parse(JSON.stringify(this.testSession.questions));
@@ -3056,6 +2698,7 @@
       },
 
       async finishExam(askConfirm) {
+        if (this.testSession && this.testSession.pvp) return this.pvpFinish(askConfirm); // PvP có luồng nộp bài riêng
         if (askConfirm && this.selectedMode === 'exam') {
           const totalQ = this.testSession.questions.length;
           const answeredCount = Object.keys(this.testSession.userAnswers).length;
@@ -3449,6 +3092,665 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+      },
+
+      // =====================================================================
+      // ================= PvP 1 VS 1 (Supabase Realtime) ====================
+      // Dùng Broadcast + Presence của Supabase Realtime (không cần tạo bảng mới).
+      // Chủ phòng là "trọng tài": tạo thứ tự câu/đáp án, giờ bắt đầu và gửi cho đối thủ.
+      // =====================================================================
+      pvp: null,
+      _shareQuiz: null,
+
+      pvpEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+      pvpFmt(sec) { sec = Math.max(0, Math.floor(sec || 0)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); },
+      pvpNewPid() { return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); },
+      pvpGenRoomId() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const arr = new Uint32Array(6);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        return Array.from(arr, n => chars[n % chars.length]).join('');
+      },
+      pvpSavedName() {
+        try { const s = JSON.parse(localStorage.getItem('azota_student') || 'null'); return (s && s.name) || ''; } catch (e) { return ''; }
+      },
+      pvpHostName() {
+        const el = document.getElementById('pvp-host-name');
+        return ((el && el.value) || '').trim().slice(0, 30) || 'Chủ phòng';
+      },
+
+      // ---------- Tab trong modal chia sẻ ----------
+      setShareTab(tab) {
+        const isPvp = tab === 'pvp';
+        const on = 'p-3 border-2 border-brand-500 bg-brand-50 rounded-xl text-sm font-bold text-brand-700 transition';
+        const off = 'p-3 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-600 transition hover:bg-slate-50';
+        document.getElementById('share-tab-practice').className = isPvp ? off : on;
+        document.getElementById('share-tab-pvp').className = isPvp ? on : off;
+        document.getElementById('share-practice-panel').classList.toggle('hidden', isPvp);
+        document.getElementById('share-pvp-panel').classList.toggle('hidden', !isPvp);
+        if (isPvp) this.pvpHostCreate();
+        else if (this.pvp && this.pvp.role === 'host' && this.pvp.status === 'waiting') this.pvpTeardown();
+      },
+
+      closeShareModal() {
+        if (this.pvp && this.pvp.role === 'host' && this.pvp.status === 'waiting') this.pvpTeardown();
+        this.closeModal('modal-share');
+      },
+
+      pvpSetHostStatus(kind, extra) {
+        const el = document.getElementById('pvp-host-status');
+        if (!el) return;
+        if (kind === 'connecting') {
+          el.className = 'p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700';
+          el.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tạo phòng...';
+        } else if (kind === 'waiting') {
+          el.className = 'p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700';
+          el.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> <b>Đang chờ đối thủ...</b> Gửi ID phòng cho đối thủ để họ nhập tại nút "Vào phòng PvP". Trận tự động bắt đầu khi đủ 2 người.';
+        } else if (kind === 'joined') {
+          el.className = 'p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800';
+          el.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> <b>' + this.pvpEsc(extra) + '</b> đã vào phòng. Trận sắp bắt đầu...';
+        } else {
+          el.className = 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700';
+          el.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' + this.pvpEsc(extra || 'Không thể tạo phòng.');
+        }
+      },
+
+      async pvpCopy(kind) {
+        const p = this.pvp;
+        if (!p) return;
+        const text = kind === 'link' ? (window.location.origin + window.location.pathname + '?pvp=' + p.roomId) : p.roomId;
+        try { await navigator.clipboard.writeText(text); this.showToast(kind === 'link' ? 'Đã sao chép link phòng!' : 'Đã sao chép ID phòng: ' + p.roomId, 'success'); }
+        catch (e) { this.showToast('Hãy tự chọn và sao chép: ' + text, 'info'); }
+      },
+
+      // ---------- Chủ phòng: tạo phòng ----------
+      async pvpHostCreate() {
+        const quiz = this._shareQuiz;
+        const noSb = document.getElementById('pvp-host-nosb');
+        const body = document.getElementById('pvp-host-body');
+        if (this.pvp) {
+          if (this.pvp.role === 'host' && this.pvp.status === 'waiting') return;
+          this.pvpTeardown();
+        }
+        if (!quiz || !quiz.questions || !quiz.questions.length) { this.showToast('Đề thi chưa có câu hỏi nào.', 'warning'); return; }
+        if (!this.supabaseClient) { noSb.classList.remove('hidden'); body.classList.add('hidden'); return; }
+        noSb.classList.add('hidden'); body.classList.remove('hidden');
+
+        const nameEl = document.getElementById('pvp-host-name');
+        if (nameEl && !nameEl.value) nameEl.value = this.pvpSavedName();
+
+        const p = this.pvp = {
+          role: 'host', roomId: this.pvpGenRoomId(), pid: this.pvpNewPid(), name: this.pvpHostName(),
+          quiz, oppo: null, status: 'waiting', cloudOk: false, game: null, offset: 0
+        };
+        document.getElementById('pvp-room-id').innerText = p.roomId;
+        this.pvpSetHostStatus('connecting');
+
+        // Đưa đề lên Cloud để đối thủ tải về (bảng 'quizzes' đã có sẵn)
+        try {
+          const { error } = await this.supabaseClient.from('quizzes').upsert({ id: quiz.id, data: quiz });
+          p.cloudOk = !error;
+          if (error) console.error('PvP: lỗi lưu đề lên Cloud', error);
+        } catch (e) { console.error('PvP: lỗi mạng', e); }
+        if (this.pvp !== p) return;
+
+        try { await this.pvpOpenChannel(p); }
+        catch (e) {
+          console.error('PvP: không mở được kênh Realtime', e);
+          if (this.pvp === p) { this.pvpTeardown(); this.pvpSetHostStatus('error', 'Không kết nối được Supabase Realtime. Hãy kiểm tra mạng và cấu hình Cloud.'); }
+          return;
+        }
+        if (this.pvp !== p) return;
+        this.pvpSetHostStatus('waiting');
+      },
+
+      // ---------- Kênh Realtime ----------
+      pvpOpenChannel(p) {
+        return new Promise((resolve, reject) => {
+          if (p.dead) return reject(new Error('dead'));
+          const ch = this.supabaseClient.channel('azofat-pvp-' + p.roomId, {
+            config: { broadcast: { self: false }, presence: { key: p.pid } }
+          });
+          p.channel = ch;
+          let settled = false;
+          ch.on('broadcast', { event: 'pvp' }, ({ payload }) => this.pvpOnMessage(payload))
+            .on('presence', { event: 'sync' }, () => this.pvpOnPresenceSync())
+            .on('presence', { event: 'join' }, ({ key }) => this.pvpOnPresenceJoin(key))
+            .on('presence', { event: 'leave' }, ({ key }) => this.pvpOnPresenceLeave(key))
+            .subscribe(async (status) => {
+              if (status === 'SUBSCRIBED') {
+                try { await ch.track({ pid: p.pid, role: p.role, name: p.name }); } catch (e) {}
+                if (!settled) { settled = true; resolve(); }
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                if (!settled) { settled = true; reject(new Error(status)); }
+              }
+            });
+          if (!this._pvpUnloadBound) {
+            this._pvpUnloadBound = true;
+            window.addEventListener('beforeunload', () => { try { if (this.pvp && !this.pvp.dead) this.pvpSend({ type: 'bye' }); } catch (e) {} });
+          }
+        });
+      },
+
+      pvpSend(payload) {
+        const p = this.pvp;
+        if (!p || !p.channel || p.dead) return;
+        try { p.channel.send({ type: 'broadcast', event: 'pvp', payload: Object.assign({}, payload, { room: p.roomId, from: p.pid }) }); }
+        catch (e) { console.error('PvP send error', e); }
+      },
+
+      pvpOnPresenceSync() {
+        const p = this.pvp;
+        if (!p || !p.channel || p.dead) return;
+        // Phát hiện trùng ID phòng (cực hiếm): có 1 chủ phòng khác trên cùng kênh -> tạo ID mới
+        if (p.role === 'host' && p.status === 'waiting') {
+          const st = p.channel.presenceState();
+          const other = Object.keys(st).some(k => k !== p.pid && (st[k] || []).some(m => m.role === 'host'));
+          if (other) { this.pvpTeardown(); this.pvpHostCreate(); }
+        }
+      },
+
+      pvpOnPresenceJoin(key) {
+        const p = this.pvp;
+        if (!p || !p.oppo || key !== p.oppo.pid) return;
+        if (p.leaveTimer) { clearTimeout(p.leaveTimer); p.leaveTimer = null; }
+        if (p.oppLeft && !p.oppFinished) { p.oppLeft = false; p.oppForfeit = false; this.pvpUpdateHud(); if (p.mine) this.pvpRenderResult(); }
+      },
+
+      pvpOnPresenceLeave(key) {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || !p.oppo || key !== p.oppo.pid) return;
+        if (p.oppFinished) return;
+        if (p.status === 'playing') {
+          if (p.leaveTimer) clearTimeout(p.leaveTimer);
+          p.leaveTimer = setTimeout(() => { if (this.pvp === p) this.pvpOppGone(); }, 8000); // chịu được rớt mạng ngắn
+        } else {
+          this.pvpOppGone();
+        }
+      },
+
+      // Đối thủ thật sự rời đi
+      pvpOppGone() {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || p.oppFinished) return;
+        if (p.status === 'waiting') {
+          // Chủ phòng: khách thoát trước khi bắt đầu -> phòng tiếp tục chờ người khác
+          if (p.startTimer) { clearTimeout(p.startTimer); p.startTimer = null; }
+          p.oppo = null;
+          this.pvpSetHostStatus('waiting');
+          this.showToast('Đối thủ đã rời phòng.', 'info');
+        } else if (p.status === 'playing') {
+          p.oppLeft = true; p.oppForfeit = true;
+          this.pvpUpdateHud();
+          if (p.mine) this.pvpRenderResult();
+          else this.showToast('Đối thủ đã thoát! Hãy nộp bài để nhận chiến thắng.', 'warning');
+        } else {
+          // joining / lobby / countdown
+          const who = p.role === 'guest' ? 'Chủ phòng' : 'Đối thủ';
+          this.pvpTeardown();
+          this.showToast(who + ' đã thoát, phòng đã đóng.', 'error');
+        }
+      },
+
+      // ---------- Xử lý tin nhắn ----------
+      pvpOnMessage(m) {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || !m || m.room !== p.roomId || m.from === p.pid) return;
+        if (m.to && m.to !== p.pid) return;
+        // Sau khi đã có đối thủ, chỉ nhận tin từ đúng đối thủ đó
+        if (p.oppo && m.type !== 'join' && m.from !== p.oppo.pid) return;
+
+        switch (m.type) {
+          // ---- Chủ phòng nhận ----
+          case 'join': {
+            if (p.role !== 'host') return;
+            if (!p.oppo || p.oppo.pid === m.from) {
+              const isNew = !p.oppo;
+              p.oppo = { pid: m.from, name: String(m.name || 'Đối thủ').slice(0, 30) };
+              const q = p.quiz;
+              this.pvpSend({ type: 'joined', to: m.from, hostName: this.pvpHostName(), quiz: { title: q.title, count: q.questions.length, duration: q.duration || 45 } });
+              if (isNew && p.status === 'waiting') {
+                this.pvpSetHostStatus('joined', p.oppo.name);
+                p.startTimer = setTimeout(() => this.pvpHostStart(), 1500);
+              } else if (p.status !== 'waiting') {
+                this.pvpSendStart(); // khách vào lại giữa chừng
+              }
+            } else {
+              this.pvpSend({ type: 'full', to: m.from });
+            }
+            break;
+          }
+          case 'ping':
+            if (p.role === 'host') this.pvpSend({ type: 'pong', to: m.from, t0: m.t0, th: Date.now() });
+            break;
+
+          // ---- Khách nhận ----
+          case 'joined': {
+            if (p.role !== 'guest' || p.status !== 'joining') return;
+            if (p.joinTimer) { clearInterval(p.joinTimer); p.joinTimer = null; }
+            p.oppo = { pid: m.from, name: String(m.hostName || 'Chủ phòng').slice(0, 30) };
+            p.status = 'lobby';
+            const info = m.quiz || {};
+            this.pvpOverlay(`
+              <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(p.roomId)}</div>
+              <div class="text-lg font-black text-slate-900">${this.pvpEsc(info.title || 'Đề thi')}</div>
+              <div class="text-xs text-slate-500">${info.count || '?'} câu · ${info.duration || '?'} phút</div>
+              <div class="text-sm text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> Đã vào phòng của ${this.pvpEsc(p.oppo.name)}</div>
+              <div class="text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chờ trận bắt đầu...</div>
+              <button onclick="app.pvpLeave()" class="mt-2 px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Thoát phòng</button>`);
+            // Đo độ lệch đồng hồ giữa 2 máy (chọn mẫu có độ trễ thấp nhất)
+            for (let i = 0; i < 5; i++) setTimeout(() => { if (this.pvp === p && !p.dead) this.pvpSend({ type: 'ping', t0: Date.now() }); }, i * 300);
+            break;
+          }
+          case 'full':
+            if (p.role === 'guest' && p.status === 'joining') this.pvpFail('Phòng này đã đủ 2 người.');
+            break;
+          case 'pong': {
+            if (p.role !== 'guest') return;
+            const t1 = Date.now(), rtt = t1 - m.t0;
+            if (rtt >= 0 && rtt < (p.bestRtt == null ? Infinity : p.bestRtt)) {
+              p.bestRtt = rtt;
+              p.offset = m.th - (m.t0 + rtt / 2); // giờ chủ phòng - giờ máy này
+              p.offsetMeasured = true;
+            }
+            break;
+          }
+          case 'start': {
+            if (p.role !== 'guest') return;
+            if (p.game && p.game.gameId === m.gameId) return; // đã nhận rồi
+            p.game = { gameId: m.gameId, startAt: m.startAt, durationSec: m.durationSec, order: m.order, optOrders: m.optOrders || {}, quizId: m.quizId };
+            if (!p.oppo) p.oppo = { pid: m.from, name: 'Chủ phòng' };
+            if (m.hostName) p.oppo.name = String(m.hostName).slice(0, 30);
+            if (!p.offsetMeasured) p.offset = m.hostTs - Date.now();
+            if (p.joinTimer) { clearInterval(p.joinTimer); p.joinTimer = null; }
+            p.status = 'countdown';
+            (async () => {
+              let quiz = m.quizData || null;
+              if (!quiz) quiz = await this.pvpFetchQuiz(m.quizId);
+              if (this.pvp !== p || p.dead) return;
+              if (!quiz || !quiz.questions || quiz.questions.length !== m.order.length) { this.pvpFail('Không tải được đề thi của phòng này.'); return; }
+              p.quiz = quiz;
+              this.pvpStartCountdown();
+            })();
+            break;
+          }
+
+          // ---- Cả hai ----
+          case 'progress':
+            p.oppAnswered = m.answered || 0;
+            this.pvpUpdateHud();
+            break;
+          case 'finish': {
+            if (!m.result) return;
+            const newly = !p.oppFinished;
+            p.oppFinished = m.result;
+            p.oppGotMine = !!m.gotMine;
+            p.oppForfeit = false;
+            if (p.leaveTimer) { clearTimeout(p.leaveTimer); p.leaveTimer = null; }
+            if (p.mine && (!m.gotMine || newly)) this.pvpSendFinish(); // báo đã nhận kết quả của đối thủ
+            this.pvpUpdateHud();
+            if (p.mine) this.pvpRenderResult();
+            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã nộp bài!', 'info');
+            break;
+          }
+          case 'bye':
+            this.pvpOppGone();
+            break;
+        }
+      },
+
+      async pvpFetchQuiz(id) {
+        try {
+          const { data, error } = await this.supabaseClient.from('quizzes').select('data').eq('id', id).single();
+          return (error || !data) ? null : data.data;
+        } catch (e) { return null; }
+      },
+
+      // ---------- Khách: nhập ID để vào phòng ----------
+      openPvpJoin(prefill) {
+        if (this.pvp) { this.showToast('Bạn đang ở trong một phòng PvP.', 'warning'); return; }
+        const roomEl = document.getElementById('pvp-join-room');
+        const nameEl = document.getElementById('pvp-join-name');
+        roomEl.value = String(prefill || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!nameEl.value) nameEl.value = this.pvpSavedName();
+        document.getElementById('pvp-join-error').classList.add('hidden');
+        this.openModal('modal-pvp-join');
+        setTimeout(() => { (roomEl.value ? nameEl : roomEl).focus(); }, 50);
+      },
+
+      async pvpJoin() {
+        const err = document.getElementById('pvp-join-error');
+        const showErr = (t) => { err.innerText = t; err.classList.remove('hidden'); };
+        const room = document.getElementById('pvp-join-room').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const name = document.getElementById('pvp-join-name').value.trim().slice(0, 30);
+        if (room.length < 4) { showErr('Vui lòng nhập ID phòng hợp lệ.'); return; }
+        if (!name) { showErr('Vui lòng nhập tên của bạn.'); return; }
+        if (!this.supabaseClient) { showErr('Thiết bị này chưa kết nối Supabase nên chưa thể vào phòng PvP.'); return; }
+        if (this.pvp) { showErr('Bạn đang ở trong một phòng PvP.'); return; }
+        try {
+          const saved = JSON.parse(localStorage.getItem('azota_student') || 'null') || {};
+          localStorage.setItem('azota_student', JSON.stringify({ name, cls: saved.cls || '' }));
+        } catch (e) {}
+        this.closeModal('modal-pvp-join');
+
+        const p = this.pvp = {
+          role: 'guest', roomId: room, pid: this.pvpNewPid(), name, oppo: null, status: 'joining',
+          offset: 0, offsetMeasured: false, bestRtt: null, game: null
+        };
+        this.pvpOverlay(`
+          <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(room)}</div>
+          <div class="text-sm font-semibold text-slate-700"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang vào phòng...</div>
+          <button onclick="app.pvpLeave()" class="mt-2 px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>`);
+        try { await this.pvpOpenChannel(p); }
+        catch (e) { if (this.pvp === p) this.pvpFail('Không kết nối được Supabase Realtime.'); return; }
+        if (this.pvp !== p || p.dead) return;
+
+        let tries = 0;
+        this.pvpSend({ type: 'join', name });
+        p.joinTimer = setInterval(() => {
+          if (this.pvp !== p || p.status !== 'joining') { clearInterval(p.joinTimer); return; }
+          if (++tries > 7) { clearInterval(p.joinTimer); this.pvpFail('Không tìm thấy phòng "' + room + '" (sai ID hoặc chủ phòng đã thoát).'); return; }
+          this.pvpSend({ type: 'join', name });
+        }, 1000);
+      },
+
+      pvpFail(msg) {
+        const room = this.pvp ? this.pvp.roomId : '';
+        this.pvpTeardown();
+        this.showToast(msg, 'error');
+        try { this.openPvpJoin(room); const e = document.getElementById('pvp-join-error'); e.innerText = msg; e.classList.remove('hidden'); } catch (e) {}
+      },
+
+      // ---------- Chủ phòng: bắt đầu trận ----------
+      pvpHostStart() {
+        const p = this.pvp;
+        if (!p || p.role !== 'host' || p.status !== 'waiting' || !p.oppo) return;
+        p.name = this.pvpHostName();
+        const quiz = p.quiz, n = quiz.questions.length;
+        const order = Array.from({ length: n }, (_, i) => i);
+        this.shuffleArray(order);
+        const optOrders = {};
+        quiz.questions.forEach((q, i) => {
+          if (q.type === 'mcq') {
+            const perm = Array.from({ length: q.options.length }, (_, k) => k);
+            this.shuffleArray(perm);
+            optOrders[i] = perm;
+          }
+        });
+        const json = JSON.stringify(quiz);
+        const embed = json.length <= 150000;
+        if (!embed && !p.cloudOk) {
+          this.pvpTeardown();
+          this.showToast('Không thể đồng bộ đề (đề lớn và Cloud từ chối lưu). Hãy kiểm tra cấu hình Supabase.', 'error');
+          return;
+        }
+        p.game = { gameId: 'g_' + Date.now().toString(36), order, optOrders, startAt: Date.now() + 5000, durationSec: (quiz.duration || 45) * 60, quizId: quiz.id };
+        p.startMsg = { type: 'start', gameId: p.game.gameId, quizId: quiz.id, quizTitle: quiz.title, hostName: p.name, startAt: p.game.startAt, durationSec: p.game.durationSec, order, optOrders, quizData: embed ? quiz : undefined };
+        p.status = 'countdown';
+        this.pvpSendStart();
+        setTimeout(() => { if (this.pvp === p && p.status === 'countdown') this.pvpSendStart(); }, 900); // gửi lại 1 lần cho chắc
+        this.pvpStartCountdown();
+      },
+
+      pvpSendStart() {
+        const p = this.pvp;
+        if (!p || !p.startMsg) return;
+        this.pvpSend(Object.assign({}, p.startMsg, { hostTs: Date.now() }));
+      },
+
+      // ---------- Đếm ngược 5 giây, đồng bộ theo giờ chủ phòng ----------
+      pvpStartCountdown() {
+        const p = this.pvp, g = p && p.game;
+        if (!p || !g || !p.quiz) return;
+        this.closeModal('modal-share');
+        this.closeModal('modal-pvp-join');
+        const q = p.quiz;
+        this.pvpOverlay(`
+          <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(p.roomId)}</div>
+          <div class="flex items-center justify-center gap-3 text-base font-black">
+            <span class="truncate max-w-[40%]">${this.pvpEsc(p.name)}</span><span class="text-rose-500">VS</span><span class="truncate max-w-[40%]">${this.pvpEsc(p.oppo ? p.oppo.name : 'Đối thủ')}</span>
+          </div>
+          <div class="text-xs text-slate-500">${this.pvpEsc(q.title)} · ${g.order.length} câu · ${Math.round(g.durationSec / 60)} phút</div>
+          <div id="pvp-count-num" class="text-7xl font-black text-rose-500 leading-none py-2">5</div>
+          <div class="text-xs text-slate-400">Trận sắp bắt đầu...</div>`);
+        let last = null;
+        if (p.countTimer) clearInterval(p.countTimer);
+        p.countTimer = setInterval(() => {
+          if (this.pvp !== p || p.dead) { clearInterval(p.countTimer); return; }
+          const rem = (g.startAt - p.offset) - Date.now();
+          const s = Math.max(0, Math.ceil(rem / 1000));
+          if (s !== last) { last = s; const el = document.getElementById('pvp-count-num'); if (el) el.innerText = s; }
+          if (rem <= 0) { clearInterval(p.countTimer); this.pvpBeginTest(); }
+        }, 100);
+      },
+
+      // ---------- Vào bài: cùng câu hỏi, cùng thứ tự, cùng giờ ----------
+      pvpBeginTest() {
+        const p = this.pvp, g = p && p.game;
+        if (!p || !g || !p.quiz || p.dead) return;
+        const quiz = p.quiz;
+        const questions = g.order.map(i => {
+          const q = JSON.parse(JSON.stringify(quiz.questions[i]));
+          const perm = g.optOrders[i];
+          if (q.type === 'mcq' && perm && perm.length === q.options.length) q.options = perm.map(k => q.options[k]);
+          return q;
+        });
+        p.status = 'playing';
+        p.prevMode = this.selectedMode;
+        this.selectedMode = 'exam';
+        p.startLocal = g.startAt - p.offset;
+        this.testSession = {
+          studentName: p.name, studentClass: 'PvP', mode: 'exam', partial: false, pvp: true,
+          quizId: quiz.id, quizTitle: quiz.title, questions,
+          currentIndex: 0, userAnswers: {}, wrongAttempts: {}, isLocked: {},
+          startTime: p.startLocal, durationSeconds: g.durationSec, timerInterval: null
+        };
+        this.pvpHideOverlay();
+        document.getElementById('result-review-container').innerHTML = '';
+        document.getElementById('test-user-info').innerText = p.name;
+        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP 1 VS 1 • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
+        document.querySelectorAll('.practice-only').forEach(el => el.style.display = 'none');
+        this.testSession.zoom = 0;
+        this.applyZoom();
+        this.startExamTimer();
+        this.renderActiveTestQuestions();
+        this.renderTestPalette();
+        this.showQuestion(0);
+        this.navTo('active-test');
+
+        // Gửi tiến độ làm bài cho đối thủ (hiển thị trên thanh trên cùng)
+        p.oppAnswered = 0; p.lastSent = -1; p.progTick = 0;
+        this.pvpUpdateHud();
+        p.progTimer = setInterval(() => {
+          if (this.pvp !== p || p.mine || !this.testSession || !this.testSession.pvp) return;
+          const a = Object.keys(this.testSession.userAnswers).length;
+          if (a !== p.lastSent || ++p.progTick % 5 === 0) { p.lastSent = a; this.pvpSend({ type: 'progress', answered: a }); }
+        }, 2000);
+      },
+
+      pvpUpdateHud() {
+        const hud = document.getElementById('pvp-hud');
+        const txt = document.getElementById('pvp-hud-text');
+        const p = this.pvp;
+        if (!hud) return;
+        if (!p || (p.status !== 'playing')) { hud.style.display = 'none'; return; }
+        const name = p.oppo ? p.oppo.name : 'Đối thủ';
+        const total = p.game ? p.game.order.length : 0;
+        let t;
+        if (p.oppFinished) t = name + ': đã nộp bài';
+        else if (p.oppForfeit) t = name + ': đã thoát';
+        else t = name + ': ' + (p.oppAnswered || 0) + '/' + total;
+        txt.innerText = t;
+        hud.style.display = 'flex';
+      },
+
+      // ---------- Nộp bài PvP (được gọi từ finishExam) ----------
+      async pvpFinish(askConfirm) {
+        const p = this.pvp, ses = this.testSession;
+        if (!p || !ses || !ses.pvp || ses.pvpDone) return;
+        if (askConfirm) {
+          const answered = Object.keys(ses.userAnswers).length;
+          if (!confirm(`Bạn đã làm ${answered}/${ses.questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
+        }
+        ses.pvpDone = true;
+        if (ses.timerInterval) clearInterval(ses.timerInterval);
+        if (p.progTimer) clearInterval(p.progTimer);
+
+        // Cách chấm điểm giống chế độ thi: câu Đúng/Sai tính theo tỉ lệ ý đúng
+        let correct = 0;
+        ses.questions.forEach((q, idx) => {
+          const ua = ses.userAnswers[idx];
+          if (q.type === 'mcq') {
+            if (ua !== undefined && q.options[ua] && q.options[ua].isCorrect) correct += 1;
+          } else if (q.type === 'tf' && ua) {
+            let sub = 0;
+            q.subQuestions.forEach((sd, k) => { if (ua[k] === sd.correctAnswer) sub++; });
+            correct += sub === q.subQuestions.length ? 1 : sub / q.subQuestions.length;
+          }
+        });
+        const total = ses.questions.length;
+        const durationSec = Math.min(ses.durationSeconds, Math.max(0, Math.floor((Date.now() - ses.startTime) / 1000)));
+        p.mine = {
+          name: p.name,
+          correct: Number(correct.toFixed(2)),
+          total,
+          score: Number(((correct / total) * 10).toFixed(2)),
+          durationSec
+        };
+
+        this.pvpSendFinish();
+        let n = 0;
+        p.resendTimer = setInterval(() => { // gửi lại đến khi cả hai bên đã nhận được kết quả của nhau
+          if (this.pvp !== p || p.dead || (p.oppFinished && p.oppGotMine) || p.oppForfeit || ++n > 40) { clearInterval(p.resendTimer); return; }
+          this.pvpSendFinish();
+        }, 3000);
+        const waitMs = Math.max(5000, (p.startLocal + ses.durationSeconds * 1000 + 20000) - Date.now());
+        p.deadlineTimer = setTimeout(() => {
+          if (this.pvp === p && !p.oppFinished) { p.oppForfeit = true; p.oppTimeout = true; this.pvpRenderResult(); }
+        }, waitMs);
+
+        if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+        this.pvpUpdateHud();
+        this.pvpRenderResult();
+      },
+
+      pvpSendFinish() {
+        const p = this.pvp;
+        if (!p || !p.mine) return;
+        this.pvpSend({ type: 'finish', result: p.mine, gotMine: !!p.oppFinished });
+      },
+
+      // Quy tắc thắng: điểm cao hơn -> nếu bằng điểm thì ai nộp nhanh hơn -> còn lại hòa
+      pvpDecide(me, opp) {
+        if (!opp || opp.forfeit) return { res: 'win', why: 'Đối thủ đã thoát hoặc không nộp bài.' };
+        if (me.score !== opp.score) return me.score > opp.score ? { res: 'win', why: 'Bạn có điểm cao hơn.' } : { res: 'lose', why: 'Đối thủ có điểm cao hơn.' };
+        if (Math.abs(me.durationSec - opp.durationSec) >= 1) {
+          return me.durationSec < opp.durationSec ? { res: 'win', why: 'Bằng điểm — bạn làm nhanh hơn.' } : { res: 'lose', why: 'Bằng điểm — đối thủ làm nhanh hơn.' };
+        }
+        return { res: 'draw', why: 'Bằng điểm và bằng thời gian.' };
+      },
+
+      pvpRenderResult() {
+        const p = this.pvp;
+        if (!p || !p.mine) return;
+        const box = document.getElementById('pvp-result');
+        const body = document.getElementById('pvp-result-body');
+        const me = p.mine;
+        const oppName = p.oppo ? p.oppo.name : 'Đối thủ';
+        const opp = p.oppFinished || null;
+        const forfeit = !opp && p.oppForfeit;
+        const done = !!opp || forfeit;
+        const verdict = done ? this.pvpDecide(me, forfeit ? { forfeit: true } : opp) : null;
+
+        const card = (r, label, win) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 p-3 text-center ${win ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">${label}</div>
+            <div class="font-bold truncate">${this.pvpEsc(r.name)}</div>
+            <div class="text-3xl font-black leading-tight mt-1">${Number(r.score).toFixed(2)}<span class="text-sm text-slate-400 font-bold">/10</span></div>
+            <div class="text-xs text-slate-600 mt-1">${r.correct}/${r.total} câu đúng</div>
+            <div class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1"></i>${this.pvpFmt(r.durationSec)}</div>
+            ${win ? '<div class="mt-2 text-[11px] font-black text-emerald-700"><i class="fa-solid fa-crown mr-1"></i>NGƯỜI THẮNG</div>' : ''}
+          </div>`;
+        const pending = (name) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 border-dashed border-slate-300 p-3 text-center text-slate-500">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Đối thủ</div>
+            <div class="font-bold truncate">${this.pvpEsc(name)}</div>
+            <div class="mt-3 text-sm"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang làm bài...</div>
+          </div>`;
+        const gone = (name) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-center text-rose-700">
+            <div class="text-[11px] font-semibold uppercase">Đối thủ</div>
+            <div class="font-bold truncate">${this.pvpEsc(name)}</div>
+            <div class="mt-3 text-sm font-semibold">${p.oppTimeout ? 'Không nộp bài' : 'Đã thoát'}</div>
+          </div>`;
+
+        let banner;
+        if (!done) {
+          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã nộp bài!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> nộp bài để công bố kết quả...</div></div>`;
+        } else if (verdict.res === 'win') {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-emerald-600">🏆 BẠN THẮNG!</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        } else if (verdict.res === 'lose') {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-rose-600">Bạn đã thua</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        } else {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-amber-600">🤝 HÒA</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        }
+
+        body.innerHTML = `
+          <div class="text-center text-[11px] font-bold text-slate-400 uppercase">PvP 1 VS 1 · Phòng ${this.pvpEsc(p.roomId)} · ${this.pvpEsc(me.name ? p.quiz.title : '')}</div>
+          ${banner}
+          <div class="flex gap-3 items-stretch">
+            ${card(me, 'Bạn', done && verdict.res === 'win')}
+            ${forfeit ? gone(oppName) : (opp ? card(opp, 'Đối thủ', verdict.res === 'lose') : pending(oppName))}
+          </div>
+          <button onclick="app.pvpLeave()" class="w-full h-11 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Về trang chủ</button>`;
+        box.style.display = 'block';
+
+        if (done && verdict.res === 'win' && !p.confettiDone) {
+          p.confettiDone = true;
+          try { if (window.confetti) window.confetti({ particleCount: 140, spread: 80, origin: { y: 0.4 }, zIndex: 9999 }); } catch (e) {}
+        }
+      },
+
+      // ---------- Overlay / dọn dẹp ----------
+      pvpOverlay(html) {
+        const o = document.getElementById('pvp-overlay');
+        document.getElementById('pvp-overlay-body').innerHTML = html;
+        o.style.display = 'flex';
+      },
+      pvpHideOverlay() { const o = document.getElementById('pvp-overlay'); if (o) o.style.display = 'none'; },
+
+      // Người dùng chủ động thoát (hoặc bấm "Về trang chủ" sau trận)
+      pvpLeave() {
+        const p = this.pvp;
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        if (p && !p.dead) {
+          if (!(p.oppFinished && p.mine)) this.pvpSend({ type: 'bye' });
+          p.leaving = true;
+          this.pvpHideOverlay();
+          document.getElementById('pvp-result').style.display = 'none';
+          setTimeout(() => { if (this.pvp === p) this.pvpTeardown(); }, 300); // chờ tin 'bye' được gửi đi
+        }
+        this.navTo('dashboard');
+      },
+
+      pvpTeardown() {
+        const p = this.pvp;
+        if (!p) return;
+        p.dead = true;
+        ['joinTimer', 'countTimer', 'progTimer', 'resendTimer', 'deadlineTimer', 'leaveTimer', 'startTimer'].forEach(k => {
+          if (p[k]) { clearInterval(p[k]); clearTimeout(p[k]); p[k] = null; }
+        });
+        try {
+          if (p.channel) {
+            try { p.channel.untrack(); } catch (e) {}
+            this.supabaseClient.removeChannel(p.channel);
+          }
+        } catch (e) {}
+        if (p.prevMode) this.selectedMode = p.prevMode;
+        this.pvp = null;
+        this.pvpHideOverlay();
+        const r = document.getElementById('pvp-result'); if (r) r.style.display = 'none';
+        const h = document.getElementById('pvp-hud'); if (h) h.style.display = 'none';
       },
 
       openModal(id) {
