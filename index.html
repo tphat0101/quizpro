@@ -158,6 +158,10 @@
         </div>
       </div>
       <div class="flex items-center space-x-2">
+        <button id="btn-pvp-join" onclick="app.openPvpJoin()" class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition text-rose-600 border-rose-200 bg-rose-50 hover:bg-rose-100" title="Vào phòng PvP 1 VS 1 bằng ID phòng">
+          <i class="fa-solid fa-bolt text-sm"></i>
+          <span>Vào phòng PvP</span>
+        </button>
         <button id="btn-cloud-config" onclick="app.openModal('modal-cloud')" class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition text-slate-600 border-slate-300 hover:bg-slate-50" title="Cấu hình Supabase Cloud">
           <i class="fa-solid fa-cloud text-sm"></i>
           <span id="cloud-badge-text">Kết nối Cloud</span>
@@ -182,6 +186,9 @@
         <div class="flex flex-wrap gap-2 w-full sm:w-auto">
           <button onclick="app.startCreateQuiz()" class="flex-1 sm:flex-none bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-plus"></i> Tạo đề mới
+          </button>
+          <button onclick="app.openPvpJoin()" class="flex-1 sm:flex-none bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Vào phòng PvP
           </button>
         </div>
       </div>
@@ -344,6 +351,9 @@
       <div class="bg-white border-b border-slate-200 h-[68px] px-4 sm:px-5 flex items-center justify-between shrink-0">
         <button type="button" onclick="app.leaveTest()" class="at-iconbtn at-white" title="Quay lại"><i class="fa-solid fa-chevron-left"></i></button>
         <div class="flex items-center gap-2 sm:gap-3">
+          <div id="pvp-hud" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold max-w-[42vw]" style="display:none">
+            <i class="fa-solid fa-bolt"></i><span id="pvp-hud-text" class="truncate"></span>
+          </div>
           <div id="exam-timer" class="flex items-center gap-2 mr-1 sm:mr-5 font-medium text-[17px] tabular-nums">
             <i class="fa-regular fa-clock text-[20px]"></i><span id="timer-display">00 : 00 : 00</span>
           </div>
@@ -535,11 +545,22 @@
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-share-nodes text-brand-600"></i> Chia sẻ đề thi cho học sinh
         </h3>
-        <button onclick="app.closeModal('modal-share')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="app.closeShareModal()" class="text-slate-400 hover:text-slate-600">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
       
+      <!-- Chọn kiểu chia sẻ -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="share-tab-practice" onclick="app.setShareTab('practice')" class="p-3 border-2 border-brand-500 bg-brand-50 rounded-xl text-sm font-bold text-brand-700 transition">
+          <i class="fa-solid fa-dumbbell mr-1"></i> Luyện tập
+        </button>
+        <button type="button" id="share-tab-pvp" onclick="app.setShareTab('pvp')" class="p-3 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-600 transition hover:bg-slate-50">
+          <i class="fa-solid fa-bolt mr-1"></i> PvP 1 VS 1
+        </button>
+      </div>
+
+      <div id="share-practice-panel" class="space-y-4">
       <p class="text-xs text-slate-500" id="share-modal-desc">Học sinh mở link trên mọi thiết bị để làm bài ngay không cần đăng nhập.</p>
 
       <div class="space-y-2">
@@ -558,6 +579,31 @@
 
       <div id="share-warning-length" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
         <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Đang dùng link nén dự phòng:</strong> Hãy kiểm tra cấu hình Supabase để dùng link ngắn và lưu điểm về máy giáo viên.
+      </div>
+      </div><!-- /share-practice-panel -->
+
+      <!-- PvP 1 VS 1 -->
+      <div id="share-pvp-panel" class="hidden space-y-3">
+        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b>. Kết thúc sẽ có điểm, thời gian và người thắng.</p>
+        <div id="pvp-host-nosb" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>PvP cần kết nối Supabase Cloud</strong> để đồng bộ trực tuyến.
+          <button type="button" onclick="app.openModal('modal-cloud')" class="underline font-semibold ml-1">Cấu hình ngay</button>
+        </div>
+        <div id="pvp-host-body" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên của bạn trong trận</label>
+            <input type="text" id="pvp-host-name" maxlength="30" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+          </div>
+          <div class="text-center bg-brand-50 border-2 border-brand-500 rounded-xl py-4">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">ID phòng</div>
+            <div id="pvp-room-id" class="text-3xl font-black tracking-[0.3em] text-brand-700 select-all pl-[0.3em]">------</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="app.pvpCopy('id')" class="bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 text-xs font-medium rounded-lg"><i class="fa-solid fa-copy mr-1"></i> Sao chép ID</button>
+            <button type="button" onclick="app.pvpCopy('link')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 text-xs font-medium rounded-lg"><i class="fa-solid fa-link mr-1"></i> Sao chép link phòng</button>
+          </div>
+          <div id="pvp-host-status" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -604,6 +650,39 @@
   </div>
 
   <!-- APPLICATION LOGIC IN JAVASCRIPT -->
+  <!-- ============ PvP 1 VS 1: JOIN / OVERLAY / RESULT ============ -->
+  <div id="modal-pvp-join" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-bolt text-rose-500"></i> Vào phòng PvP 1 VS 1</h3>
+        <button onclick="app.closeModal('modal-pvp-join')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">ID phòng *</label>
+        <input type="text" id="pvp-join-room" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="VD: K7M2QX" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-lg font-black tracking-[0.25em] uppercase text-center" onkeydown="if(event.key==='Enter')app.pvpJoin()">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên của bạn *</label>
+        <input type="text" id="pvp-join-name" maxlength="30" placeholder="Ví dụ: Trần Thị B" class="w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none text-sm" onkeydown="if(event.key==='Enter')app.pvpJoin()">
+      </div>
+      <div id="pvp-join-error" class="hidden p-3 bg-rose-50 rounded-lg text-rose-700 text-xs border border-rose-200"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="app.closeModal('modal-pvp-join')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>
+        <button onclick="app.pvpJoin()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg"><i class="fa-solid fa-right-to-bracket mr-1"></i> Vào phòng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pvp-overlay" class="fixed inset-0 z-[75] bg-slate-900/85 backdrop-blur-sm hidden items-center justify-center p-4" style="display:none">
+    <div id="pvp-overlay-body" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center space-y-3"></div>
+  </div>
+
+  <div id="pvp-result" class="fixed inset-0 z-[75] bg-slate-900/85 backdrop-blur-sm overflow-y-auto p-4" style="display:none">
+    <div class="min-h-full flex items-center justify-center">
+      <div id="pvp-result-body" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4"></div>
+    </div>
+  </div>
+
   <script>
     /**
      * AZOFATLITE CORE CONTROLLER
@@ -810,6 +889,13 @@
       async checkUrlForSharedQuiz() {
         const urlParams = new URLSearchParams(window.location.search);
         const hash = window.location.hash;
+
+        const pvpRoom = urlParams.get('pvp');
+        if (pvpRoom && !urlParams.get('quizId')) {
+          this.renderQuizList();
+          this.openPvpJoin(pvpRoom);
+          return;
+        }
 
         const quizId = urlParams.get('quizId');
         if (quizId) {
@@ -1941,6 +2027,8 @@
      // ---------------- SHARE & LINK GENERATION (ĐÃ FIX TRIỆT ĐỂ) ----------------
       async shareQuiz(index) {
         const quiz = this.quizzes[index];
+        this._shareQuiz = quiz;          // PvP: đề đang được chia sẻ
+        this.setShareTab('practice');    // luôn mở ở tab Luyện tập (giữ nguyên hành vi cũ)
         const modal = document.getElementById('modal-share');
         const input = document.getElementById('share-link-input');
         const warning = document.getElementById('share-warning-length');
@@ -2176,7 +2264,7 @@
           display.innerText = this.fmtClock(remaining);
           if (remaining <= 0) {
             clearInterval(ses.timerInterval);
-            alert('Đã hết thời gian làm bài! Hệ thống tự động thu bài.');
+            if (!ses.pvp) alert('Đã hết thời gian làm bài! Hệ thống tự động thu bài.');
             this.finishExam(false);
           }
         };
@@ -2206,12 +2294,19 @@
         else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
       },
       leaveTest() {
+        if (this.testSession && this.testSession.pvp && this.pvp) {
+          if (!confirm('Thoát khỏi trận PvP? Bạn sẽ bị xử thua.')) return;
+          if (this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
+          this.pvpLeave();
+          return;
+        }
         if (!confirm('Thoát khỏi bài làm? Tiến độ hiện tại sẽ không được lưu.')) return;
         if (this.testSession && this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
         if (document.fullscreenElement) document.exitFullscreen();
         this.navTo('dashboard');
       },
       restartTest() {
+        if (this.testSession && this.testSession.pvp) { this.showToast('Không thể bắt đầu lại trong trận PvP.', 'warning'); return; }
         if (!confirm('Bắt đầu lại bài làm từ đầu (đảo lại thứ tự câu hỏi)?')) return;
         if (this.testSession && this.testSession.timerInterval) clearInterval(this.testSession.timerInterval);
         if (this.testSession && this.testSession.partial) this._retryQuestions = JSON.parse(JSON.stringify(this.testSession.questions));
@@ -2533,6 +2628,7 @@
       },
 
       async finishExam(askConfirm) {
+        if (this.testSession && this.testSession.pvp) return this.pvpFinish(askConfirm); // PvP có luồng nộp bài riêng
         if (askConfirm && this.selectedMode === 'exam') {
           const totalQ = this.testSession.questions.length;
           const answeredCount = Object.keys(this.testSession.userAnswers).length;
@@ -2926,6 +3022,665 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+      },
+
+      // =====================================================================
+      // ================= PvP 1 VS 1 (Supabase Realtime) ====================
+      // Dùng Broadcast + Presence của Supabase Realtime (không cần tạo bảng mới).
+      // Chủ phòng là "trọng tài": tạo thứ tự câu/đáp án, giờ bắt đầu và gửi cho đối thủ.
+      // =====================================================================
+      pvp: null,
+      _shareQuiz: null,
+
+      pvpEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+      pvpFmt(sec) { sec = Math.max(0, Math.floor(sec || 0)); return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); },
+      pvpNewPid() { return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); },
+      pvpGenRoomId() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const arr = new Uint32Array(6);
+        (window.crypto || window.msCrypto).getRandomValues(arr);
+        return Array.from(arr, n => chars[n % chars.length]).join('');
+      },
+      pvpSavedName() {
+        try { const s = JSON.parse(localStorage.getItem('azota_student') || 'null'); return (s && s.name) || ''; } catch (e) { return ''; }
+      },
+      pvpHostName() {
+        const el = document.getElementById('pvp-host-name');
+        return ((el && el.value) || '').trim().slice(0, 30) || 'Chủ phòng';
+      },
+
+      // ---------- Tab trong modal chia sẻ ----------
+      setShareTab(tab) {
+        const isPvp = tab === 'pvp';
+        const on = 'p-3 border-2 border-brand-500 bg-brand-50 rounded-xl text-sm font-bold text-brand-700 transition';
+        const off = 'p-3 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-600 transition hover:bg-slate-50';
+        document.getElementById('share-tab-practice').className = isPvp ? off : on;
+        document.getElementById('share-tab-pvp').className = isPvp ? on : off;
+        document.getElementById('share-practice-panel').classList.toggle('hidden', isPvp);
+        document.getElementById('share-pvp-panel').classList.toggle('hidden', !isPvp);
+        if (isPvp) this.pvpHostCreate();
+        else if (this.pvp && this.pvp.role === 'host' && this.pvp.status === 'waiting') this.pvpTeardown();
+      },
+
+      closeShareModal() {
+        if (this.pvp && this.pvp.role === 'host' && this.pvp.status === 'waiting') this.pvpTeardown();
+        this.closeModal('modal-share');
+      },
+
+      pvpSetHostStatus(kind, extra) {
+        const el = document.getElementById('pvp-host-status');
+        if (!el) return;
+        if (kind === 'connecting') {
+          el.className = 'p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700';
+          el.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tạo phòng...';
+        } else if (kind === 'waiting') {
+          el.className = 'p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700';
+          el.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> <b>Đang chờ đối thủ...</b> Gửi ID phòng cho đối thủ để họ nhập tại nút "Vào phòng PvP". Trận tự động bắt đầu khi đủ 2 người.';
+        } else if (kind === 'joined') {
+          el.className = 'p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800';
+          el.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> <b>' + this.pvpEsc(extra) + '</b> đã vào phòng. Trận sắp bắt đầu...';
+        } else {
+          el.className = 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700';
+          el.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ' + this.pvpEsc(extra || 'Không thể tạo phòng.');
+        }
+      },
+
+      async pvpCopy(kind) {
+        const p = this.pvp;
+        if (!p) return;
+        const text = kind === 'link' ? (window.location.origin + window.location.pathname + '?pvp=' + p.roomId) : p.roomId;
+        try { await navigator.clipboard.writeText(text); this.showToast(kind === 'link' ? 'Đã sao chép link phòng!' : 'Đã sao chép ID phòng: ' + p.roomId, 'success'); }
+        catch (e) { this.showToast('Hãy tự chọn và sao chép: ' + text, 'info'); }
+      },
+
+      // ---------- Chủ phòng: tạo phòng ----------
+      async pvpHostCreate() {
+        const quiz = this._shareQuiz;
+        const noSb = document.getElementById('pvp-host-nosb');
+        const body = document.getElementById('pvp-host-body');
+        if (this.pvp) {
+          if (this.pvp.role === 'host' && this.pvp.status === 'waiting') return;
+          this.pvpTeardown();
+        }
+        if (!quiz || !quiz.questions || !quiz.questions.length) { this.showToast('Đề thi chưa có câu hỏi nào.', 'warning'); return; }
+        if (!this.supabaseClient) { noSb.classList.remove('hidden'); body.classList.add('hidden'); return; }
+        noSb.classList.add('hidden'); body.classList.remove('hidden');
+
+        const nameEl = document.getElementById('pvp-host-name');
+        if (nameEl && !nameEl.value) nameEl.value = this.pvpSavedName();
+
+        const p = this.pvp = {
+          role: 'host', roomId: this.pvpGenRoomId(), pid: this.pvpNewPid(), name: this.pvpHostName(),
+          quiz, oppo: null, status: 'waiting', cloudOk: false, game: null, offset: 0
+        };
+        document.getElementById('pvp-room-id').innerText = p.roomId;
+        this.pvpSetHostStatus('connecting');
+
+        // Đưa đề lên Cloud để đối thủ tải về (bảng 'quizzes' đã có sẵn)
+        try {
+          const { error } = await this.supabaseClient.from('quizzes').upsert({ id: quiz.id, data: quiz });
+          p.cloudOk = !error;
+          if (error) console.error('PvP: lỗi lưu đề lên Cloud', error);
+        } catch (e) { console.error('PvP: lỗi mạng', e); }
+        if (this.pvp !== p) return;
+
+        try { await this.pvpOpenChannel(p); }
+        catch (e) {
+          console.error('PvP: không mở được kênh Realtime', e);
+          if (this.pvp === p) { this.pvpTeardown(); this.pvpSetHostStatus('error', 'Không kết nối được Supabase Realtime. Hãy kiểm tra mạng và cấu hình Cloud.'); }
+          return;
+        }
+        if (this.pvp !== p) return;
+        this.pvpSetHostStatus('waiting');
+      },
+
+      // ---------- Kênh Realtime ----------
+      pvpOpenChannel(p) {
+        return new Promise((resolve, reject) => {
+          if (p.dead) return reject(new Error('dead'));
+          const ch = this.supabaseClient.channel('azofat-pvp-' + p.roomId, {
+            config: { broadcast: { self: false }, presence: { key: p.pid } }
+          });
+          p.channel = ch;
+          let settled = false;
+          ch.on('broadcast', { event: 'pvp' }, ({ payload }) => this.pvpOnMessage(payload))
+            .on('presence', { event: 'sync' }, () => this.pvpOnPresenceSync())
+            .on('presence', { event: 'join' }, ({ key }) => this.pvpOnPresenceJoin(key))
+            .on('presence', { event: 'leave' }, ({ key }) => this.pvpOnPresenceLeave(key))
+            .subscribe(async (status) => {
+              if (status === 'SUBSCRIBED') {
+                try { await ch.track({ pid: p.pid, role: p.role, name: p.name }); } catch (e) {}
+                if (!settled) { settled = true; resolve(); }
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                if (!settled) { settled = true; reject(new Error(status)); }
+              }
+            });
+          if (!this._pvpUnloadBound) {
+            this._pvpUnloadBound = true;
+            window.addEventListener('beforeunload', () => { try { if (this.pvp && !this.pvp.dead) this.pvpSend({ type: 'bye' }); } catch (e) {} });
+          }
+        });
+      },
+
+      pvpSend(payload) {
+        const p = this.pvp;
+        if (!p || !p.channel || p.dead) return;
+        try { p.channel.send({ type: 'broadcast', event: 'pvp', payload: Object.assign({}, payload, { room: p.roomId, from: p.pid }) }); }
+        catch (e) { console.error('PvP send error', e); }
+      },
+
+      pvpOnPresenceSync() {
+        const p = this.pvp;
+        if (!p || !p.channel || p.dead) return;
+        // Phát hiện trùng ID phòng (cực hiếm): có 1 chủ phòng khác trên cùng kênh -> tạo ID mới
+        if (p.role === 'host' && p.status === 'waiting') {
+          const st = p.channel.presenceState();
+          const other = Object.keys(st).some(k => k !== p.pid && (st[k] || []).some(m => m.role === 'host'));
+          if (other) { this.pvpTeardown(); this.pvpHostCreate(); }
+        }
+      },
+
+      pvpOnPresenceJoin(key) {
+        const p = this.pvp;
+        if (!p || !p.oppo || key !== p.oppo.pid) return;
+        if (p.leaveTimer) { clearTimeout(p.leaveTimer); p.leaveTimer = null; }
+        if (p.oppLeft && !p.oppFinished) { p.oppLeft = false; p.oppForfeit = false; this.pvpUpdateHud(); if (p.mine) this.pvpRenderResult(); }
+      },
+
+      pvpOnPresenceLeave(key) {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || !p.oppo || key !== p.oppo.pid) return;
+        if (p.oppFinished) return;
+        if (p.status === 'playing') {
+          if (p.leaveTimer) clearTimeout(p.leaveTimer);
+          p.leaveTimer = setTimeout(() => { if (this.pvp === p) this.pvpOppGone(); }, 8000); // chịu được rớt mạng ngắn
+        } else {
+          this.pvpOppGone();
+        }
+      },
+
+      // Đối thủ thật sự rời đi
+      pvpOppGone() {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || p.oppFinished) return;
+        if (p.status === 'waiting') {
+          // Chủ phòng: khách thoát trước khi bắt đầu -> phòng tiếp tục chờ người khác
+          if (p.startTimer) { clearTimeout(p.startTimer); p.startTimer = null; }
+          p.oppo = null;
+          this.pvpSetHostStatus('waiting');
+          this.showToast('Đối thủ đã rời phòng.', 'info');
+        } else if (p.status === 'playing') {
+          p.oppLeft = true; p.oppForfeit = true;
+          this.pvpUpdateHud();
+          if (p.mine) this.pvpRenderResult();
+          else this.showToast('Đối thủ đã thoát! Hãy nộp bài để nhận chiến thắng.', 'warning');
+        } else {
+          // joining / lobby / countdown
+          const who = p.role === 'guest' ? 'Chủ phòng' : 'Đối thủ';
+          this.pvpTeardown();
+          this.showToast(who + ' đã thoát, phòng đã đóng.', 'error');
+        }
+      },
+
+      // ---------- Xử lý tin nhắn ----------
+      pvpOnMessage(m) {
+        const p = this.pvp;
+        if (!p || p.dead || p.leaving || !m || m.room !== p.roomId || m.from === p.pid) return;
+        if (m.to && m.to !== p.pid) return;
+        // Sau khi đã có đối thủ, chỉ nhận tin từ đúng đối thủ đó
+        if (p.oppo && m.type !== 'join' && m.from !== p.oppo.pid) return;
+
+        switch (m.type) {
+          // ---- Chủ phòng nhận ----
+          case 'join': {
+            if (p.role !== 'host') return;
+            if (!p.oppo || p.oppo.pid === m.from) {
+              const isNew = !p.oppo;
+              p.oppo = { pid: m.from, name: String(m.name || 'Đối thủ').slice(0, 30) };
+              const q = p.quiz;
+              this.pvpSend({ type: 'joined', to: m.from, hostName: this.pvpHostName(), quiz: { title: q.title, count: q.questions.length, duration: q.duration || 45 } });
+              if (isNew && p.status === 'waiting') {
+                this.pvpSetHostStatus('joined', p.oppo.name);
+                p.startTimer = setTimeout(() => this.pvpHostStart(), 1500);
+              } else if (p.status !== 'waiting') {
+                this.pvpSendStart(); // khách vào lại giữa chừng
+              }
+            } else {
+              this.pvpSend({ type: 'full', to: m.from });
+            }
+            break;
+          }
+          case 'ping':
+            if (p.role === 'host') this.pvpSend({ type: 'pong', to: m.from, t0: m.t0, th: Date.now() });
+            break;
+
+          // ---- Khách nhận ----
+          case 'joined': {
+            if (p.role !== 'guest' || p.status !== 'joining') return;
+            if (p.joinTimer) { clearInterval(p.joinTimer); p.joinTimer = null; }
+            p.oppo = { pid: m.from, name: String(m.hostName || 'Chủ phòng').slice(0, 30) };
+            p.status = 'lobby';
+            const info = m.quiz || {};
+            this.pvpOverlay(`
+              <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(p.roomId)}</div>
+              <div class="text-lg font-black text-slate-900">${this.pvpEsc(info.title || 'Đề thi')}</div>
+              <div class="text-xs text-slate-500">${info.count || '?'} câu · ${info.duration || '?'} phút</div>
+              <div class="text-sm text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> Đã vào phòng của ${this.pvpEsc(p.oppo.name)}</div>
+              <div class="text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chờ trận bắt đầu...</div>
+              <button onclick="app.pvpLeave()" class="mt-2 px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Thoát phòng</button>`);
+            // Đo độ lệch đồng hồ giữa 2 máy (chọn mẫu có độ trễ thấp nhất)
+            for (let i = 0; i < 5; i++) setTimeout(() => { if (this.pvp === p && !p.dead) this.pvpSend({ type: 'ping', t0: Date.now() }); }, i * 300);
+            break;
+          }
+          case 'full':
+            if (p.role === 'guest' && p.status === 'joining') this.pvpFail('Phòng này đã đủ 2 người.');
+            break;
+          case 'pong': {
+            if (p.role !== 'guest') return;
+            const t1 = Date.now(), rtt = t1 - m.t0;
+            if (rtt >= 0 && rtt < (p.bestRtt == null ? Infinity : p.bestRtt)) {
+              p.bestRtt = rtt;
+              p.offset = m.th - (m.t0 + rtt / 2); // giờ chủ phòng - giờ máy này
+              p.offsetMeasured = true;
+            }
+            break;
+          }
+          case 'start': {
+            if (p.role !== 'guest') return;
+            if (p.game && p.game.gameId === m.gameId) return; // đã nhận rồi
+            p.game = { gameId: m.gameId, startAt: m.startAt, durationSec: m.durationSec, order: m.order, optOrders: m.optOrders || {}, quizId: m.quizId };
+            if (!p.oppo) p.oppo = { pid: m.from, name: 'Chủ phòng' };
+            if (m.hostName) p.oppo.name = String(m.hostName).slice(0, 30);
+            if (!p.offsetMeasured) p.offset = m.hostTs - Date.now();
+            if (p.joinTimer) { clearInterval(p.joinTimer); p.joinTimer = null; }
+            p.status = 'countdown';
+            (async () => {
+              let quiz = m.quizData || null;
+              if (!quiz) quiz = await this.pvpFetchQuiz(m.quizId);
+              if (this.pvp !== p || p.dead) return;
+              if (!quiz || !quiz.questions || quiz.questions.length !== m.order.length) { this.pvpFail('Không tải được đề thi của phòng này.'); return; }
+              p.quiz = quiz;
+              this.pvpStartCountdown();
+            })();
+            break;
+          }
+
+          // ---- Cả hai ----
+          case 'progress':
+            p.oppAnswered = m.answered || 0;
+            this.pvpUpdateHud();
+            break;
+          case 'finish': {
+            if (!m.result) return;
+            const newly = !p.oppFinished;
+            p.oppFinished = m.result;
+            p.oppGotMine = !!m.gotMine;
+            p.oppForfeit = false;
+            if (p.leaveTimer) { clearTimeout(p.leaveTimer); p.leaveTimer = null; }
+            if (p.mine && (!m.gotMine || newly)) this.pvpSendFinish(); // báo đã nhận kết quả của đối thủ
+            this.pvpUpdateHud();
+            if (p.mine) this.pvpRenderResult();
+            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã nộp bài!', 'info');
+            break;
+          }
+          case 'bye':
+            this.pvpOppGone();
+            break;
+        }
+      },
+
+      async pvpFetchQuiz(id) {
+        try {
+          const { data, error } = await this.supabaseClient.from('quizzes').select('data').eq('id', id).single();
+          return (error || !data) ? null : data.data;
+        } catch (e) { return null; }
+      },
+
+      // ---------- Khách: nhập ID để vào phòng ----------
+      openPvpJoin(prefill) {
+        if (this.pvp) { this.showToast('Bạn đang ở trong một phòng PvP.', 'warning'); return; }
+        const roomEl = document.getElementById('pvp-join-room');
+        const nameEl = document.getElementById('pvp-join-name');
+        roomEl.value = String(prefill || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!nameEl.value) nameEl.value = this.pvpSavedName();
+        document.getElementById('pvp-join-error').classList.add('hidden');
+        this.openModal('modal-pvp-join');
+        setTimeout(() => { (roomEl.value ? nameEl : roomEl).focus(); }, 50);
+      },
+
+      async pvpJoin() {
+        const err = document.getElementById('pvp-join-error');
+        const showErr = (t) => { err.innerText = t; err.classList.remove('hidden'); };
+        const room = document.getElementById('pvp-join-room').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const name = document.getElementById('pvp-join-name').value.trim().slice(0, 30);
+        if (room.length < 4) { showErr('Vui lòng nhập ID phòng hợp lệ.'); return; }
+        if (!name) { showErr('Vui lòng nhập tên của bạn.'); return; }
+        if (!this.supabaseClient) { showErr('Thiết bị này chưa kết nối Supabase nên chưa thể vào phòng PvP.'); return; }
+        if (this.pvp) { showErr('Bạn đang ở trong một phòng PvP.'); return; }
+        try {
+          const saved = JSON.parse(localStorage.getItem('azota_student') || 'null') || {};
+          localStorage.setItem('azota_student', JSON.stringify({ name, cls: saved.cls || '' }));
+        } catch (e) {}
+        this.closeModal('modal-pvp-join');
+
+        const p = this.pvp = {
+          role: 'guest', roomId: room, pid: this.pvpNewPid(), name, oppo: null, status: 'joining',
+          offset: 0, offsetMeasured: false, bestRtt: null, game: null
+        };
+        this.pvpOverlay(`
+          <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(room)}</div>
+          <div class="text-sm font-semibold text-slate-700"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang vào phòng...</div>
+          <button onclick="app.pvpLeave()" class="mt-2 px-4 py-2 text-slate-600 hover:bg-slate-100 text-xs font-semibold rounded-lg">Hủy</button>`);
+        try { await this.pvpOpenChannel(p); }
+        catch (e) { if (this.pvp === p) this.pvpFail('Không kết nối được Supabase Realtime.'); return; }
+        if (this.pvp !== p || p.dead) return;
+
+        let tries = 0;
+        this.pvpSend({ type: 'join', name });
+        p.joinTimer = setInterval(() => {
+          if (this.pvp !== p || p.status !== 'joining') { clearInterval(p.joinTimer); return; }
+          if (++tries > 7) { clearInterval(p.joinTimer); this.pvpFail('Không tìm thấy phòng "' + room + '" (sai ID hoặc chủ phòng đã thoát).'); return; }
+          this.pvpSend({ type: 'join', name });
+        }, 1000);
+      },
+
+      pvpFail(msg) {
+        const room = this.pvp ? this.pvp.roomId : '';
+        this.pvpTeardown();
+        this.showToast(msg, 'error');
+        try { this.openPvpJoin(room); const e = document.getElementById('pvp-join-error'); e.innerText = msg; e.classList.remove('hidden'); } catch (e) {}
+      },
+
+      // ---------- Chủ phòng: bắt đầu trận ----------
+      pvpHostStart() {
+        const p = this.pvp;
+        if (!p || p.role !== 'host' || p.status !== 'waiting' || !p.oppo) return;
+        p.name = this.pvpHostName();
+        const quiz = p.quiz, n = quiz.questions.length;
+        const order = Array.from({ length: n }, (_, i) => i);
+        this.shuffleArray(order);
+        const optOrders = {};
+        quiz.questions.forEach((q, i) => {
+          if (q.type === 'mcq') {
+            const perm = Array.from({ length: q.options.length }, (_, k) => k);
+            this.shuffleArray(perm);
+            optOrders[i] = perm;
+          }
+        });
+        const json = JSON.stringify(quiz);
+        const embed = json.length <= 150000;
+        if (!embed && !p.cloudOk) {
+          this.pvpTeardown();
+          this.showToast('Không thể đồng bộ đề (đề lớn và Cloud từ chối lưu). Hãy kiểm tra cấu hình Supabase.', 'error');
+          return;
+        }
+        p.game = { gameId: 'g_' + Date.now().toString(36), order, optOrders, startAt: Date.now() + 5000, durationSec: (quiz.duration || 45) * 60, quizId: quiz.id };
+        p.startMsg = { type: 'start', gameId: p.game.gameId, quizId: quiz.id, quizTitle: quiz.title, hostName: p.name, startAt: p.game.startAt, durationSec: p.game.durationSec, order, optOrders, quizData: embed ? quiz : undefined };
+        p.status = 'countdown';
+        this.pvpSendStart();
+        setTimeout(() => { if (this.pvp === p && p.status === 'countdown') this.pvpSendStart(); }, 900); // gửi lại 1 lần cho chắc
+        this.pvpStartCountdown();
+      },
+
+      pvpSendStart() {
+        const p = this.pvp;
+        if (!p || !p.startMsg) return;
+        this.pvpSend(Object.assign({}, p.startMsg, { hostTs: Date.now() }));
+      },
+
+      // ---------- Đếm ngược 5 giây, đồng bộ theo giờ chủ phòng ----------
+      pvpStartCountdown() {
+        const p = this.pvp, g = p && p.game;
+        if (!p || !g || !p.quiz) return;
+        this.closeModal('modal-share');
+        this.closeModal('modal-pvp-join');
+        const q = p.quiz;
+        this.pvpOverlay(`
+          <div class="text-xs font-bold text-slate-500 uppercase">Phòng ${this.pvpEsc(p.roomId)}</div>
+          <div class="flex items-center justify-center gap-3 text-base font-black">
+            <span class="truncate max-w-[40%]">${this.pvpEsc(p.name)}</span><span class="text-rose-500">VS</span><span class="truncate max-w-[40%]">${this.pvpEsc(p.oppo ? p.oppo.name : 'Đối thủ')}</span>
+          </div>
+          <div class="text-xs text-slate-500">${this.pvpEsc(q.title)} · ${g.order.length} câu · ${Math.round(g.durationSec / 60)} phút</div>
+          <div id="pvp-count-num" class="text-7xl font-black text-rose-500 leading-none py-2">5</div>
+          <div class="text-xs text-slate-400">Trận sắp bắt đầu...</div>`);
+        let last = null;
+        if (p.countTimer) clearInterval(p.countTimer);
+        p.countTimer = setInterval(() => {
+          if (this.pvp !== p || p.dead) { clearInterval(p.countTimer); return; }
+          const rem = (g.startAt - p.offset) - Date.now();
+          const s = Math.max(0, Math.ceil(rem / 1000));
+          if (s !== last) { last = s; const el = document.getElementById('pvp-count-num'); if (el) el.innerText = s; }
+          if (rem <= 0) { clearInterval(p.countTimer); this.pvpBeginTest(); }
+        }, 100);
+      },
+
+      // ---------- Vào bài: cùng câu hỏi, cùng thứ tự, cùng giờ ----------
+      pvpBeginTest() {
+        const p = this.pvp, g = p && p.game;
+        if (!p || !g || !p.quiz || p.dead) return;
+        const quiz = p.quiz;
+        const questions = g.order.map(i => {
+          const q = JSON.parse(JSON.stringify(quiz.questions[i]));
+          const perm = g.optOrders[i];
+          if (q.type === 'mcq' && perm && perm.length === q.options.length) q.options = perm.map(k => q.options[k]);
+          return q;
+        });
+        p.status = 'playing';
+        p.prevMode = this.selectedMode;
+        this.selectedMode = 'exam';
+        p.startLocal = g.startAt - p.offset;
+        this.testSession = {
+          studentName: p.name, studentClass: 'PvP', mode: 'exam', partial: false, pvp: true,
+          quizId: quiz.id, quizTitle: quiz.title, questions,
+          currentIndex: 0, userAnswers: {}, wrongAttempts: {}, isLocked: {},
+          startTime: p.startLocal, durationSeconds: g.durationSec, timerInterval: null
+        };
+        this.pvpHideOverlay();
+        document.getElementById('result-review-container').innerHTML = '';
+        document.getElementById('test-user-info').innerText = p.name;
+        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP 1 VS 1 • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
+        document.querySelectorAll('.practice-only').forEach(el => el.style.display = 'none');
+        this.testSession.zoom = 0;
+        this.applyZoom();
+        this.startExamTimer();
+        this.renderActiveTestQuestions();
+        this.renderTestPalette();
+        this.showQuestion(0);
+        this.navTo('active-test');
+
+        // Gửi tiến độ làm bài cho đối thủ (hiển thị trên thanh trên cùng)
+        p.oppAnswered = 0; p.lastSent = -1; p.progTick = 0;
+        this.pvpUpdateHud();
+        p.progTimer = setInterval(() => {
+          if (this.pvp !== p || p.mine || !this.testSession || !this.testSession.pvp) return;
+          const a = Object.keys(this.testSession.userAnswers).length;
+          if (a !== p.lastSent || ++p.progTick % 5 === 0) { p.lastSent = a; this.pvpSend({ type: 'progress', answered: a }); }
+        }, 2000);
+      },
+
+      pvpUpdateHud() {
+        const hud = document.getElementById('pvp-hud');
+        const txt = document.getElementById('pvp-hud-text');
+        const p = this.pvp;
+        if (!hud) return;
+        if (!p || (p.status !== 'playing')) { hud.style.display = 'none'; return; }
+        const name = p.oppo ? p.oppo.name : 'Đối thủ';
+        const total = p.game ? p.game.order.length : 0;
+        let t;
+        if (p.oppFinished) t = name + ': đã nộp bài';
+        else if (p.oppForfeit) t = name + ': đã thoát';
+        else t = name + ': ' + (p.oppAnswered || 0) + '/' + total;
+        txt.innerText = t;
+        hud.style.display = 'flex';
+      },
+
+      // ---------- Nộp bài PvP (được gọi từ finishExam) ----------
+      async pvpFinish(askConfirm) {
+        const p = this.pvp, ses = this.testSession;
+        if (!p || !ses || !ses.pvp || ses.pvpDone) return;
+        if (askConfirm) {
+          const answered = Object.keys(ses.userAnswers).length;
+          if (!confirm(`Bạn đã làm ${answered}/${ses.questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
+        }
+        ses.pvpDone = true;
+        if (ses.timerInterval) clearInterval(ses.timerInterval);
+        if (p.progTimer) clearInterval(p.progTimer);
+
+        // Cách chấm điểm giống chế độ thi: câu Đúng/Sai tính theo tỉ lệ ý đúng
+        let correct = 0;
+        ses.questions.forEach((q, idx) => {
+          const ua = ses.userAnswers[idx];
+          if (q.type === 'mcq') {
+            if (ua !== undefined && q.options[ua] && q.options[ua].isCorrect) correct += 1;
+          } else if (q.type === 'tf' && ua) {
+            let sub = 0;
+            q.subQuestions.forEach((sd, k) => { if (ua[k] === sd.correctAnswer) sub++; });
+            correct += sub === q.subQuestions.length ? 1 : sub / q.subQuestions.length;
+          }
+        });
+        const total = ses.questions.length;
+        const durationSec = Math.min(ses.durationSeconds, Math.max(0, Math.floor((Date.now() - ses.startTime) / 1000)));
+        p.mine = {
+          name: p.name,
+          correct: Number(correct.toFixed(2)),
+          total,
+          score: Number(((correct / total) * 10).toFixed(2)),
+          durationSec
+        };
+
+        this.pvpSendFinish();
+        let n = 0;
+        p.resendTimer = setInterval(() => { // gửi lại đến khi cả hai bên đã nhận được kết quả của nhau
+          if (this.pvp !== p || p.dead || (p.oppFinished && p.oppGotMine) || p.oppForfeit || ++n > 40) { clearInterval(p.resendTimer); return; }
+          this.pvpSendFinish();
+        }, 3000);
+        const waitMs = Math.max(5000, (p.startLocal + ses.durationSeconds * 1000 + 20000) - Date.now());
+        p.deadlineTimer = setTimeout(() => {
+          if (this.pvp === p && !p.oppFinished) { p.oppForfeit = true; p.oppTimeout = true; this.pvpRenderResult(); }
+        }, waitMs);
+
+        if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+        this.pvpUpdateHud();
+        this.pvpRenderResult();
+      },
+
+      pvpSendFinish() {
+        const p = this.pvp;
+        if (!p || !p.mine) return;
+        this.pvpSend({ type: 'finish', result: p.mine, gotMine: !!p.oppFinished });
+      },
+
+      // Quy tắc thắng: điểm cao hơn -> nếu bằng điểm thì ai nộp nhanh hơn -> còn lại hòa
+      pvpDecide(me, opp) {
+        if (!opp || opp.forfeit) return { res: 'win', why: 'Đối thủ đã thoát hoặc không nộp bài.' };
+        if (me.score !== opp.score) return me.score > opp.score ? { res: 'win', why: 'Bạn có điểm cao hơn.' } : { res: 'lose', why: 'Đối thủ có điểm cao hơn.' };
+        if (Math.abs(me.durationSec - opp.durationSec) >= 1) {
+          return me.durationSec < opp.durationSec ? { res: 'win', why: 'Bằng điểm — bạn làm nhanh hơn.' } : { res: 'lose', why: 'Bằng điểm — đối thủ làm nhanh hơn.' };
+        }
+        return { res: 'draw', why: 'Bằng điểm và bằng thời gian.' };
+      },
+
+      pvpRenderResult() {
+        const p = this.pvp;
+        if (!p || !p.mine) return;
+        const box = document.getElementById('pvp-result');
+        const body = document.getElementById('pvp-result-body');
+        const me = p.mine;
+        const oppName = p.oppo ? p.oppo.name : 'Đối thủ';
+        const opp = p.oppFinished || null;
+        const forfeit = !opp && p.oppForfeit;
+        const done = !!opp || forfeit;
+        const verdict = done ? this.pvpDecide(me, forfeit ? { forfeit: true } : opp) : null;
+
+        const card = (r, label, win) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 p-3 text-center ${win ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'}">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">${label}</div>
+            <div class="font-bold truncate">${this.pvpEsc(r.name)}</div>
+            <div class="text-3xl font-black leading-tight mt-1">${Number(r.score).toFixed(2)}<span class="text-sm text-slate-400 font-bold">/10</span></div>
+            <div class="text-xs text-slate-600 mt-1">${r.correct}/${r.total} câu đúng</div>
+            <div class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1"></i>${this.pvpFmt(r.durationSec)}</div>
+            ${win ? '<div class="mt-2 text-[11px] font-black text-emerald-700"><i class="fa-solid fa-crown mr-1"></i>NGƯỜI THẮNG</div>' : ''}
+          </div>`;
+        const pending = (name) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 border-dashed border-slate-300 p-3 text-center text-slate-500">
+            <div class="text-[11px] text-slate-400 font-semibold uppercase">Đối thủ</div>
+            <div class="font-bold truncate">${this.pvpEsc(name)}</div>
+            <div class="mt-3 text-sm"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang làm bài...</div>
+          </div>`;
+        const gone = (name) => `
+          <div class="flex-1 min-w-0 rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-center text-rose-700">
+            <div class="text-[11px] font-semibold uppercase">Đối thủ</div>
+            <div class="font-bold truncate">${this.pvpEsc(name)}</div>
+            <div class="mt-3 text-sm font-semibold">${p.oppTimeout ? 'Không nộp bài' : 'Đã thoát'}</div>
+          </div>`;
+
+        let banner;
+        if (!done) {
+          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã nộp bài!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> nộp bài để công bố kết quả...</div></div>`;
+        } else if (verdict.res === 'win') {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-emerald-600">🏆 BẠN THẮNG!</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        } else if (verdict.res === 'lose') {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-rose-600">Bạn đã thua</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        } else {
+          banner = `<div class="text-center"><div class="text-3xl font-black text-amber-600">🤝 HÒA</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
+        }
+
+        body.innerHTML = `
+          <div class="text-center text-[11px] font-bold text-slate-400 uppercase">PvP 1 VS 1 · Phòng ${this.pvpEsc(p.roomId)} · ${this.pvpEsc(me.name ? p.quiz.title : '')}</div>
+          ${banner}
+          <div class="flex gap-3 items-stretch">
+            ${card(me, 'Bạn', done && verdict.res === 'win')}
+            ${forfeit ? gone(oppName) : (opp ? card(opp, 'Đối thủ', verdict.res === 'lose') : pending(oppName))}
+          </div>
+          <button onclick="app.pvpLeave()" class="w-full h-11 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Về trang chủ</button>`;
+        box.style.display = 'block';
+
+        if (done && verdict.res === 'win' && !p.confettiDone) {
+          p.confettiDone = true;
+          try { if (window.confetti) window.confetti({ particleCount: 140, spread: 80, origin: { y: 0.4 }, zIndex: 9999 }); } catch (e) {}
+        }
+      },
+
+      // ---------- Overlay / dọn dẹp ----------
+      pvpOverlay(html) {
+        const o = document.getElementById('pvp-overlay');
+        document.getElementById('pvp-overlay-body').innerHTML = html;
+        o.style.display = 'flex';
+      },
+      pvpHideOverlay() { const o = document.getElementById('pvp-overlay'); if (o) o.style.display = 'none'; },
+
+      // Người dùng chủ động thoát (hoặc bấm "Về trang chủ" sau trận)
+      pvpLeave() {
+        const p = this.pvp;
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        if (p && !p.dead) {
+          if (!(p.oppFinished && p.mine)) this.pvpSend({ type: 'bye' });
+          p.leaving = true;
+          this.pvpHideOverlay();
+          document.getElementById('pvp-result').style.display = 'none';
+          setTimeout(() => { if (this.pvp === p) this.pvpTeardown(); }, 300); // chờ tin 'bye' được gửi đi
+        }
+        this.navTo('dashboard');
+      },
+
+      pvpTeardown() {
+        const p = this.pvp;
+        if (!p) return;
+        p.dead = true;
+        ['joinTimer', 'countTimer', 'progTimer', 'resendTimer', 'deadlineTimer', 'leaveTimer', 'startTimer'].forEach(k => {
+          if (p[k]) { clearInterval(p[k]); clearTimeout(p[k]); p[k] = null; }
+        });
+        try {
+          if (p.channel) {
+            try { p.channel.untrack(); } catch (e) {}
+            this.supabaseClient.removeChannel(p.channel);
+          }
+        } catch (e) {}
+        if (p.prevMode) this.selectedMode = p.prevMode;
+        this.pvp = null;
+        this.pvpHideOverlay();
+        const r = document.getElementById('pvp-result'); if (r) r.style.display = 'none';
+        const h = document.getElementById('pvp-hud'); if (h) h.style.display = 'none';
       },
 
       openModal(id) {
