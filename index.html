@@ -852,9 +852,9 @@
           <div class="space-y-3">
             <label class="ui-drop block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
               <i class="fa-solid fa-file-word text-blue-600 text-3xl mb-2"></i>
-              <span class="block text-xs font-semibold text-slate-700">Tải lên file Word (.docx)</span>
+              <span class="block text-xs font-semibold text-slate-700">Tải lên file Word (.docx / .doc)</span>
               <span class="block text-[11px] text-slate-400 mt-0.5">Giữ ảnh, bảng biểu và tô đỏ đáp án</span>
-              <input type="file" id="input-file-docx" accept=".docx" class="hidden" onchange="app.handleDocxUpload(this)">
+              <input type="file" id="input-file-docx" accept=".docx,.doc" class="hidden" onchange="app.handleDocxUpload(this)">
             </label>
 
             <label class="ui-drop block border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition">
@@ -1208,7 +1208,7 @@
 
       <!-- PvP 1 VS 1 -->
       <div id="share-pvp-panel" class="hidden space-y-3">
-        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b> theo kiểu <b>luyện tập</b>: kiểm tra từng câu, làm đúng mới sang câu tiếp, câu đã chọn sai không được điểm. Điểm cao hơn thắng, bằng điểm thì ai xong trước thắng.</p>
+        <p class="text-xs text-slate-500">Tạo phòng đấu 1 VS 1: gửi ID phòng cho đối thủ. Khi đủ 2 người, cả hai cùng làm đề với <b>cùng câu hỏi, cùng thứ tự, cùng giờ</b>. Kết thúc sẽ có điểm, thời gian và người thắng.</p>
         <div id="pvp-host-nosb" class="hidden p-3 bg-amber-50 rounded-lg text-amber-800 text-xs border border-amber-200">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>PvP cần kết nối Supabase Cloud</strong> để đồng bộ trực tuyến.
           <button type="button" onclick="app.openModal('modal-cloud')" class="underline font-semibold ml-1">Cấu hình ngay</button>
@@ -1813,6 +1813,16 @@
         const reader = new FileReader();
         reader.onload = async (e) => {
           let arrayBuffer = e.target.result;
+          // Nhận diện định dạng theo nội dung file (không tin vào đuôi file)
+          const sig = new Uint8Array(arrayBuffer.slice(0, 4));
+          const isZip = sig[0] === 0x50 && sig[1] === 0x4B;                                   // "PK" = .docx
+          const isOle = sig[0] === 0xD0 && sig[1] === 0xCF && sig[2] === 0x11 && sig[3] === 0xE0; // .doc cũ
+          if (isOle || (!isZip && /\.doc$/i.test(file.name))) {
+            alert('File "' + file.name + '" là Word định dạng cũ (.doc) nên trình duyệt không đọc được.\n\n' +
+              'Cách xử lý: mở file bằng Word → File → Save As (Lưu thành) → chọn "Word Document (*.docx)" rồi tải lại file .docx.');
+            input.value = '';
+            return;
+          }
           try {
             // Chuyển công thức Equation của Word (OMML) thành văn bản để không bị mất
             arrayBuffer = await this.convertOmmlInDocx(arrayBuffer);
@@ -1828,7 +1838,7 @@
             this.parseImportedHtml(html, file.name.replace(/\.[^/.]+$/, ""), marks);
           } catch (err) {
             console.error(err);
-            alert('Không thể đọc file Word. Vui lòng kiểm tra lại định dạng docx.');
+            alert('Không thể đọc file Word. Hãy chắc chắn đây là file .docx hợp lệ (không bị hỏng, không đặt mật khẩu).');
           }
           input.value = '';
         };
@@ -2119,19 +2129,24 @@
       // Tìm dấu A. B. C. D. liên tiếp trong một đoạn (đáp án nằm cùng dòng, cách nhau bằng Tab/khoảng trắng)
       findOptionMarkers(text) {
         // Chấp nhận chuỗi liên tiếp bắt đầu từ bất kỳ chữ nào (vd đoạn chỉ chứa "C. ... D. ...")
-        const re = /(?<![A-Za-z0-9])([A-D])\s*[.)]/g;
+        // Không coi "(A)", "(B)" trong đề (có dấu ngoặc đứng trước) là nhãn đáp án
+        const re = /(?<![A-Za-z0-9(])([A-D])\s*[.)]/g;
         const chain = [];
         let want = null, m;
+        const gapBefore = (idx) => /(?:\t|[ \u00a0]{2,})$/.test(text.slice(Math.max(0, idx - 4), idx));
         while ((m = re.exec(text))) {
-          if (want === null || m[1] === want) {
+          const code = m[1].charCodeAt(0), last = chain.length ? chain[chain.length - 1].label.charCodeAt(0) : 0;
+          // Đề xếp 2 cột: dòng 1 "A. ... \t C. ..." / dòng 2 "B. ... \t D. ..." -> cho phép nhảy cách 1 chữ khi có tab/khoảng trắng lớn
+          const colSkip = chain.length === 1 && code === last + 2 && gapBefore(m.index);
+          if (want === null || m[1] === want || colSkip) {
             chain.push({ label: m[1], index: m.index, end: m.index + m[0].length });
-            want = String.fromCharCode(m[1].charCodeAt(0) + 1);
+            want = String.fromCharCode(code + 1);
             if (want > 'D') break;
           } else if (chain.length === 1) {
             // chuỗi mới bắt đầu lại từ ký tự này
             chain.length = 0;
             chain.push({ label: m[1], index: m.index, end: m.index + m[0].length });
-            want = String.fromCharCode(m[1].charCodeAt(0) + 1);
+            want = String.fromCharCode(code + 1);
           }
         }
         return chain.length >= 2 ? chain : [];
@@ -2184,8 +2199,8 @@
           }
 
           const rprFlags = (rPr) => {
-            let strong = false, weak = false;
-            if (!rPr) return { strong, weak };
+            let strong = false, weak = false, ul = false;
+            if (!rPr) return { strong, weak, ul };
             const color = child(rPr, 'color');
             if (color) {
               const v = attr(color, 'val').toUpperCase();
@@ -2196,8 +2211,8 @@
             const b = child(rPr, 'b');
             if (b && !['0', 'false'].includes(attr(b, 'val').toLowerCase())) weak = true;
             const u = child(rPr, 'u');
-            if (u && attr(u, 'val').toLowerCase() !== 'none') weak = true;
-            return { strong, weak };
+            if (u && attr(u, 'val').toLowerCase() !== 'none') { weak = true; ul = true; }
+            return { strong, weak, ul };
           };
 
           const styleCache = {};
@@ -2214,11 +2229,12 @@
           const xml = new DOMParser().parseFromString(xmlStr, 'application/xml');
           const paras = Array.from(xml.getElementsByTagNameNS(W, 'p'));
           paras.forEach(para => {
-            let text = '', strong = false, weak = false, labelWeak = false;
+            let text = '', strong = false, weak = false, labelWeak = false, labelUl = false;
             const segs = [];
             Array.from(para.getElementsByTagNameNS(W, 'r')).forEach(r => {
-              const t = Array.from(r.getElementsByTagNameNS(W, 't')).map(x => x.textContent).join('');
-              if (!t.trim()) return;
+              // Lấy cả Tab / xuống dòng (Word lưu riêng, không nằm trong <w:t>) để khớp với văn bản mà mammoth trả về
+              const t = Array.from(r.children).map(x => x.localName === 't' ? x.textContent : (x.localName === 'tab' ? '\t' : (x.localName === 'br' ? '\n' : ''))).join('');
+              if (!t.trim()) { text += t; return; }
               const segStart = text.length;
               text += t;
               const isLabelRun = /^\s*[A-Za-z][\.\)]\s*$/.test(t);
@@ -2226,7 +2242,8 @@
               const direct = rprFlags(rPr);
               const rStyle = child(rPr, 'rStyle');
               const viaStyle = rStyle ? styleFlags(attr(rStyle, 'val')) : { strong: false, weak: false };
-              segs.push({ s: segStart, e: text.length, strong: direct.strong || viaStyle.strong, weak: direct.weak || viaStyle.weak });
+              segs.push({ s: segStart, e: text.length, strong: direct.strong || viaStyle.strong, weak: direct.weak || viaStyle.weak, ul: !!direct.ul });
+              if (direct.ul && isLabelRun) labelUl = true;
               if (direct.strong || viaStyle.strong) strong = true;
               if (direct.weak || viaStyle.weak) {
                 if (isLabelRun) labelWeak = true; else weak = true;
@@ -2250,17 +2267,17 @@
             if (mk.length) {
               opts = mk.map((m, i) => {
                 const end = i + 1 < mk.length ? mk[i + 1].index : text.length;
-                let st = false, wk = false, lw = false;
+                let st = false, wk = false, lw = false, lu = false;
                 segs.forEach(sg => {
                   const lo = Math.max(sg.s, m.index), hi = Math.min(sg.e, m.end);
-                  if (hi > lo) { if (sg.weak) lw = true; if (sg.strong) st = true; }
+                  if (hi > lo) { if (sg.weak) lw = true; if (sg.ul) lu = true; if (sg.strong) st = true; }
                   const bl = Math.max(sg.s, m.end), bh = Math.min(sg.e, end);
                   if (bh > bl && text.slice(bl, bh).trim()) { if (sg.strong) st = true; if (sg.weak) wk = true; }
                 });
-                return { strong: st, weak: wk, lw };
+                return { strong: st, weak: wk, lw, lu };
               });
             }
-            marks.push({ key: key.slice(0, 40), strong, weak, lw: labelWeak, opts });
+            marks.push({ key: key.slice(0, 40), strong, weak, lw: labelWeak, lu: labelUl, opts });
           });
         } catch (e) {
           console.warn('Không đọc được định dạng màu từ docx', e);
@@ -2374,6 +2391,7 @@
           const flags = itemFlags || { strong: false, weak: false };
           const isStrong = !!flags.strong;
           const isLW = !!flags.lw;
+          const isLU = !!flags.lu;
           let isWeak = !!flags.weak;
           if (marks.length === 0) {
             isWeak = Array.from(p.querySelectorAll('strong, b, u')).some(el => !labelOnlyRe.test(el.textContent));
@@ -2424,6 +2442,13 @@
             return;
           }
 
+          // Dòng đánh số trơn ("4. Chuẩn đoán...") nằm trong đề của một "Câu N" chưa có đáp án -> là nội dung đề, không phải câu mới
+          if (qRegex.test(rawText) && currentQ && currentQ._explicit && !started(currentQ)
+              && !/^(?:Câu|Bài|Question|Q)\s*\d/i.test(rawText)) {
+            currentQ.content += '<br>' + p.innerHTML;
+            return;
+          }
+
           if (qRegex.test(rawText)) {
             if (collecting) { passageHtml = buildPassage(); collecting = false; }
             if (currentQ) parsedQuestions.push(currentQ);
@@ -2444,7 +2469,8 @@
               content: stemHtml,
               options: [],
               subQuestions: [],
-              explanation: ''
+              explanation: '',
+              _explicit: /^(?:Câu|Bài|Question|Q)\s*\d/i.test(rawText)
             };
             return;
           }
@@ -2474,7 +2500,8 @@
                 isCorrect: false,
                 _strong: isStrong,
                 _weak: isWeak,
-                _lw: isLW
+                _lw: isLW,
+                _lu: isLU
               });
             } else if (currentQ.options.length === 0) {
               currentQ.content += '<br>' + p.innerHTML;
@@ -2490,7 +2517,8 @@
                 correctAnswer: false,
                 _strong: isStrong,
                 _weak: isWeak,
-                _lw: isLW
+                _lw: isLW,
+                _lu: isLU
               });
             } else if (currentQ.subQuestions.length === 0) {
               currentQ.content += '<br>' + p.innerHTML;
@@ -2504,7 +2532,12 @@
         const before = parsedQuestions.length;
         parsedQuestions = parsedQuestions.filter(q => q.type === 'mcq' ? q.options.length > 0 : q.subQuestions.length > 0);
         skippedNoOpt = before - parsedQuestions.length;
-        parsedQuestions.forEach(q => { delete q._lower; });
+        parsedQuestions.forEach(q => {
+          delete q._lower; delete q._explicit;
+          // Đề xếp 2 cột (A,C / B,D) -> sắp lại theo thứ tự A,B,C,D
+          q.options.sort((x, y) => x.label.localeCompare(y.label));
+          q.subQuestions.sort((x, y) => x.label.localeCompare(y.label));
+        });
 
         let unmarked = 0;
         parsedQuestions.forEach(q => {
@@ -2513,30 +2546,32 @@
             let picked = q.options.filter(o => o._strong);
             if (picked.length === 0 || picked.length === n) picked = q.options.filter(o => o._weak);
             if (picked.length === 0 || picked.length === n) picked = q.options.filter(o => o._lw);
+            if (picked.length === 0 || picked.length === n) picked = q.options.filter(o => o._lu);
             if (picked.length === 0 || picked.length === n) {
               unmarked++;
               q.options[0].isCorrect = true;
             } else {
               picked[0].isCorrect = true;
             }
-            q.options.forEach(o => { delete o._strong; delete o._weak; delete o._lw; });
+            q.options.forEach(o => { delete o._strong; delete o._weak; delete o._lw; delete o._lu; });
           } else if (q.type === 'tf' && q.subQuestions.length > 0) {
             const n = q.subQuestions.length;
             let picked = q.subQuestions.filter(s => s._strong);
             // Câu Đúng/Sai có thể đúng cả 4 ý: nếu cả n ý đều tô màu/highlight thì coi cả n ý là Đúng
             if (picked.length === n) {
               picked.forEach(s => { s.correctAnswer = true; });
-              q.subQuestions.forEach(s => { delete s._strong; delete s._weak; delete s._lw; });
+              q.subQuestions.forEach(s => { delete s._strong; delete s._weak; delete s._lw; delete s._lu; });
               return;
             }
             if (picked.length === 0 || picked.length === n) picked = q.subQuestions.filter(s => s._weak);
             if (picked.length === 0 || picked.length === n) picked = q.subQuestions.filter(s => s._lw);
+            if (picked.length === 0 || picked.length === n) picked = q.subQuestions.filter(s => s._lu);
             if (picked.length === 0 || picked.length === n) {
               unmarked++;
             } else {
               picked.forEach(s => { s.correctAnswer = true; });
             }
-            q.subQuestions.forEach(s => { delete s._strong; delete s._weak; delete s._lw; });
+            q.subQuestions.forEach(s => { delete s._strong; delete s._weak; delete s._lw; delete s._lu; });
           }
         });
 
@@ -2945,7 +2980,7 @@
         const ses = this.testSession;
         if (ses.timerInterval) clearInterval(ses.timerInterval);
         const display = document.getElementById('timer-display');
-        const isExam = (ses.mode === 'exam' || ses.pvp) && ses.durationSeconds > 0;
+        const isExam = ses.mode === 'exam' && ses.durationSeconds > 0;
         const tick = () => {
           const elapsed = (Date.now() - ses.startTime) / 1000;
           if (!isExam) { display.innerText = this.fmtClock(elapsed); return; }
@@ -3294,10 +3329,8 @@
           } else {
             const allLocked = this.testSession.questions.every((_, i) => this.testSession.isLocked[i]);
             if (allLocked) {
-              const doneSes = this.testSession;
               setTimeout(() => {
-                if (doneSes.pvp && this.testSession !== doneSes) return;
-                if (!doneSes.pvp) alert('Chúc mừng bạn đã hoàn thành xuất sắc tất cả câu hỏi!');
+                alert('Chúc mừng bạn đã hoàn thành xuất sắc tất cả câu hỏi!');
                 this.finishExam(true);
               }, 1000);
             }
@@ -3904,7 +3937,7 @@
           p.oppLeft = true; p.oppForfeit = true;
           this.pvpUpdateHud();
           if (p.mine) this.pvpRenderResult();
-          else this.showToast('Đối thủ đã thoát! Hãy làm xong bài để nhận chiến thắng.', 'warning');
+          else this.showToast('Đối thủ đã thoát! Hãy nộp bài để nhận chiến thắng.', 'warning');
         } else {
           // joining / lobby / countdown
           const who = p.role === 'guest' ? 'Chủ phòng' : 'Đối thủ';
@@ -4011,7 +4044,7 @@
             if (p.mine && (!m.gotMine || newly)) this.pvpSendFinish(); // báo đã nhận kết quả của đối thủ
             this.pvpUpdateHud();
             if (p.mine) this.pvpRenderResult();
-            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã làm xong!', 'info');
+            else if (newly) this.showToast((p.oppo ? p.oppo.name : 'Đối thủ') + ' đã nộp bài!', 'info');
             break;
           }
           case 'bye':
@@ -4158,10 +4191,10 @@
         });
         p.status = 'playing';
         p.prevMode = this.selectedMode;
-        this.selectedMode = 'practice';
+        this.selectedMode = 'exam';
         p.startLocal = g.startAt - p.offset;
         this.testSession = {
-          studentName: p.name, studentClass: 'PvP', mode: 'practice', partial: false, pvp: true,
+          studentName: p.name, studentClass: 'PvP', mode: 'exam', partial: false, pvp: true,
           quizId: quiz.id, quizTitle: quiz.title, questions,
           currentIndex: 0, userAnswers: {}, wrongAttempts: {}, isLocked: {},
           startTime: p.startLocal, durationSeconds: g.durationSec, timerInterval: null
@@ -4169,8 +4202,8 @@
         this.pvpHideOverlay();
         document.getElementById('result-review-container').innerHTML = '';
         document.getElementById('test-user-info').innerText = p.name;
-        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP luyện tập • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
-        document.querySelectorAll('.practice-only').forEach(el => el.style.display = '');
+        document.getElementById('test-mode-badge').innerText = `Phòng ${p.roomId} • PvP 1 VS 1 • đấu với ${p.oppo ? p.oppo.name : 'đối thủ'}`;
+        document.querySelectorAll('.practice-only').forEach(el => el.style.display = 'none');
         this.testSession.zoom = 0;
         this.applyZoom();
         this.startExamTimer();
@@ -4184,7 +4217,7 @@
         this.pvpUpdateHud();
         p.progTimer = setInterval(() => {
           if (this.pvp !== p || p.mine || !this.testSession || !this.testSession.pvp) return;
-          const a = Object.keys(this.testSession.isLocked).length;
+          const a = Object.keys(this.testSession.userAnswers).length;
           if (a !== p.lastSent || ++p.progTick % 5 === 0) { p.lastSent = a; this.pvpSend({ type: 'progress', answered: a }); }
         }, 2000);
       },
@@ -4198,7 +4231,7 @@
         const name = p.oppo ? p.oppo.name : 'Đối thủ';
         const total = p.game ? p.game.order.length : 0;
         let t;
-        if (p.oppFinished) t = name + ': đã làm xong';
+        if (p.oppFinished) t = name + ': đã nộp bài';
         else if (p.oppForfeit) t = name + ': đã thoát';
         else t = name + ': ' + (p.oppAnswered || 0) + '/' + total;
         txt.innerText = t;
@@ -4209,7 +4242,7 @@
       async pvpFinish(askConfirm) {
         const p = this.pvp, ses = this.testSession;
         if (!p || !ses || !ses.pvp || ses.pvpDone) return;
-        if (askConfirm && !ses.questions.every((_, i) => ses.isLocked[i])) {
+        if (askConfirm) {
           const answered = Object.keys(ses.userAnswers).length;
           if (!confirm(`Bạn đã làm ${answered}/${ses.questions.length} câu. Bạn có chắc chắn muốn nộp bài?`)) return;
         }
@@ -4217,10 +4250,9 @@
         if (ses.timerInterval) clearInterval(ses.timerInterval);
         if (p.progTimer) clearInterval(p.progTimer);
 
-        // Cách chấm điểm giống chế độ luyện tập: câu đã chọn sai thì tính là sai
+        // Cách chấm điểm giống chế độ thi: câu Đúng/Sai tính theo tỉ lệ ý đúng
         let correct = 0;
         ses.questions.forEach((q, idx) => {
-          if ((ses.wrongAttempts[idx] || 0) > 0) return; // luật luyện tập
           const ua = ses.userAnswers[idx];
           if (q.type === 'mcq') {
             if (ua !== undefined && q.options[ua] && q.options[ua].isCorrect) correct += 1;
@@ -4237,7 +4269,6 @@
           correct: Number(correct.toFixed(2)),
           total,
           score: Number(((correct / total) * 10).toFixed(2)),
-          wrong: Object.values(ses.wrongAttempts).reduce((s, c) => s + c, 0),
           durationSec
         };
 
@@ -4291,7 +4322,6 @@
             <div class="font-bold truncate">${this.pvpEsc(r.name)}</div>
             <div class="text-3xl font-black leading-tight mt-1">${Number(r.score).toFixed(2)}<span class="text-sm text-slate-400 font-bold">/10</span></div>
             <div class="text-xs text-slate-600 mt-1">${r.correct}/${r.total} câu đúng</div>
-            <div class="text-xs text-slate-600">${Number(r.wrong) || 0} lượt chọn sai</div>
             <div class="text-xs text-slate-600"><i class="fa-regular fa-clock mr-1"></i>${this.pvpFmt(r.durationSec)}</div>
             ${win ? '<div class="mt-2 text-[11px] font-black text-emerald-700"><i class="fa-solid fa-crown mr-1"></i>NGƯỜI THẮNG</div>' : ''}
           </div>`;
@@ -4310,7 +4340,7 @@
 
         let banner;
         if (!done) {
-          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã làm xong!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> làm xong để công bố kết quả...</div></div>`;
+          banner = `<div class="text-center"><div class="text-xl font-black text-slate-800">Bạn đã nộp bài!</div><div class="text-sm text-slate-500 mt-1">Đang chờ <b>${this.pvpEsc(oppName)}</b> nộp bài để công bố kết quả...</div></div>`;
         } else if (verdict.res === 'win') {
           banner = `<div class="text-center"><div class="text-3xl font-black text-emerald-600">🏆 BẠN THẮNG!</div><div class="text-sm text-slate-500 mt-1">${verdict.why}</div></div>`;
         } else if (verdict.res === 'lose') {
